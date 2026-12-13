@@ -1,0 +1,48 @@
+<!-- ai-portable-spec: v2 | tier: <lite|standard|full> -->
+# AGENTS.md — Quy ước Vận hành & Ngữ cảnh Kho mã nguồn
+
+> **Mục tiêu:** <1–2 câu mô tả ngắn mục tiêu cốt lõi & đối tượng sử dụng của hệ thống>
+
+## 1. Stack, Bản đồ Thư mục & Lệnh Kiểm chứng
+- **Stack & Runtime:** `<ngôn ngữ + phiên bản>`, `<framework + phiên bản>`, `<DB / hạ tầng chính>`
+- **Ranh giới Thư mục:**
+  - `<src/...>`: `<vai trò module chính>`
+  - `docs/`: Tài liệu `As-Built` (sự thật đang chạy trong code) — xem [docs/README.md](./docs/README.md)
+  - `docs/rfc/`: Tri thức phân tích / thiết kế chưa triển khai (tách biệt khỏi `As-Built`)
+- **File auto-generated CẤM sửa tay:** `<liệt kê hoặc ghi "Chưa có">`
+- **Lệnh kiểm chứng duy nhất (`verify`):** `<ví dụ: npm run verify>`
+
+## 2. Giao thức Nạp Ngữ cảnh 2 Bước
+1. **Luôn đọc đầu phiên:** Đọc `AGENTS.md` + [STATE.md](./STATE.md). Nếu repo có Git, chạy `git status --short` (phát hiện sửa đổi/RFC nháp chưa commit) và nếu `STATE.md` đã từng commit thì chạy `git log <last-state-commit>..HEAD --oneline` (bỏ qua êm nếu chưa có Git/chưa commit `STATE.md`). Quét nhanh tên file & dòng `Status:` của các file trong `docs/rfc/` để nắm mọi phân tích đang `EXPLORING`/`READY_TO_BUILD`.
+2. **Đọc theo nhu cầu (`On-Demand`):** Chỉ mở đúng miền `As-Built` trong [docs/README.md](./docs/README.md) và file `docs/rfc/<chủ-đề>.md` liên quan tới việc sắp làm/bàn. Chỉ đọc trọn bộ `docs/` khi dựng lại từ con số 0 hoặc chuyển nền tảng.
+
+## 3. Ba Vùng Quyền hạn
+- **Được tự làm:** Đọc/sửa code trong phạm vi yêu cầu, viết & chạy test local; tự tạo/cập nhật file chưng cất độc lập trong `docs/rfc/` theo cơ chế `Guarded Auto-RFC` (riêng phiên chỉ thảo luận: TUYỆT ĐỐI KHÔNG sửa code, KHÔNG sửa `As-Built` và KHÔNG tự sửa `STATE.md`).
+- **Phải hỏi xác nhận trước:** Đổi schema DB, đổi API/contract công khai, thêm dependency, xóa file, sửa cấu hình production.
+- **Cấm tuyệt đối:** Lộ secret/PII, lưu raw chat log, tắt/xóa test hoặc hạ luật lint/type, chạy lệnh phá hủy production, tự ý `git push`.
+
+## 4. Bốn Luật Xử lý Ngoại lệ
+1. **Nguồn sự thật (`As-Built`):** Khi mâu thuẫn, `Code/DB thật > Docs` — báo rõ điểm lệch và cập nhật docs (trừ khi ADR/Security Rule cấm rõ hành vi trong code). **Ngoại lệ:** KHÔNG áp dụng luật này để bác bỏ/ghi đè `docs/rfc/` đang ở trạng thái `EXPLORING` hoặc `READY_TO_BUILD`.
+2. **Điểm rẽ nhánh mơ hồ:** Dừng lại hỏi người dùng trước khi code khi có nhiều phương án nghiệp vụ/kiến trúc khác biệt.
+3. **Cấm gian lận `verify`:** Chỉ báo `PASS` sau khi chạy thật lệnh `verify` ở lần sửa cuối.
+4. **Tách bạch bằng chứng:** Luôn ghi rõ phần đã chạy thực tế vs phần chỉ suy luận từ đọc mã.
+
+## 5. Spec-Before-Code & Chống Conflict Đa tác tử
+- Task nhỏ (< 3 file, rõ ràng): làm thẳng rồi chạy `verify`.
+- Task lớn: chốt Spec ngắn (*Mục tiêu · Phạm vi · Tiêu chí Done · Rủi ro*) hoặc tham chiếu RFC `READY_TO_BUILD` trước khi sửa code.
+- **Chống conflict:** Chỉ nhánh chính / agent điều phối cập nhật `STATE.md` ở mốc chốt. Các nhánh/phiên thảo luận chỉ ghi file riêng trong `docs/rfc/`.
+
+## 6. Kỷ luật Cập nhật 4 Ngưỡng & `Guarded Auto-RFC` (Mặc định BẬT, Opt-out)
+*Không sao chép đoạn code dài, raw chat log hay số đếm vặt đổi mỗi ngày; luôn giữ đặc tả hành vi, công thức, hợp đồng, hằng số bất biến và trình tự rebuild khớp thực tế.*
+
+- **Mức 0:** Sửa bug/refactor nội bộ nhỏ không đổi hành vi/ranh giới, hoặc hỏi-đáp tra cứu chưa hình thành quyết định cho dự án → không sửa docs, không tạo RFC.
+- **Mức 1:** Đổi tiến độ, mốc dừng chính hoặc thao tác ngoài Git → cập nhật 3–5 dòng vào `STATE.md` (ở nhánh chính/mốc chốt).
+- **Mức 1.5 — `Guarded Auto-RFC` (Mặc định BẬT ở mọi phiên thảo luận/phân tích, KHÔNG sửa code):**
+  - *4 Tín hiệu kích hoạt tự động:* Tự tạo/cập nhật `docs/rfc/<chủ-đề>.md` (theo [docs/rfc/_template.md](./docs/rfc/_template.md)) ngay trong cùng lượt trả lời khi có ít nhất 1 dấu hiệu: (1) chốt/sửa yêu cầu hoặc luồng nghiệp vụ; (2) so sánh ≥ 2 phương án kỹ thuật và chọn/bác bỏ ít nhất 1 phương án kèm lý do; (3) phát hiện edge case, ràng buộc bảo mật hoặc rủi ro kiến trúc mới; (4) phân tích chuyên sâu 1 tính năng ≥ 3 lượt dù chưa chốt hết (ghi `Status: EXPLORING` + `Câu hỏi mở`).
+  - *5 Hàng rào bắt buộc:*
+    1. Chỉ ghi file riêng trong `docs/rfc/`, **KHÔNG tự sửa `STATE.md`**, CẤM sửa code hay `As-Built`.
+    2. Chỉ ghi bản chưng cất có cấu trúc (quyết định, phương án loại + lý do, edge cases, câu hỏi mở); lọc sạch mọi secret/PII/payload thật; CẤM lưu raw chat log.
+    3. Sau khi tự ghi, BẮT BUỘC in 1 dòng biên nhận ở cuối phản hồi: `📝 Auto-RFC: đã cập nhật docs/rfc/<chủ-đề>.md (Status: <STATUS>)`.
+    4. Nếu môi trường không có quyền ghi file (Ask/Read-only hoặc web chat), xuất sẵn khối Markdown RFC chưng cất ở cuối phản hồi để người dùng copy lưu.
+    5. Người dùng nhắn *"không ghi RFC"* (hoặc *"chế độ chỉ đọc"*) để tắt tạm `Auto-RFC` trong phiên hiện tại.
+- **Mức 2:** Thay đổi thật về nghiệp vụ, kiến trúc, schema/API, bảo mật, UI chuẩn, vận hành hoặc phát sinh bẫy mới → cập nhật đúng 1 file nguồn gốc `As-Built` trong `docs/`/`adr/`, thăng cấp nội dung & chuyển RFC liên quan sang `IMPLEMENTED` (nếu có), và áp **Vòng lặp Tự miễn dịch** (khóa lỗi bằng test/script trong `verify`, hoặc ghi 1 mục Sai vs Đúng vào `docs/anti-patterns.md`).

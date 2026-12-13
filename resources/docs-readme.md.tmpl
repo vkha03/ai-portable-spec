@@ -1,0 +1,39 @@
+# Bản đồ Tài liệu (`docs/README.md`)
+
+Tài liệu của dự án được tách rạch ròi thành **2 vùng**:
+- **Vùng A — `As-Built`:** Phản ánh 100% sự thật đang chạy trong mã nguồn, DB và hạ tầng.
+- **Vùng B — Tiền-Triển-Khai (`docs/rfc/`):** Chứa phân tích tính năng, so sánh phương án và quyết định đã bác bỏ khi chưa triển khai.
+
+---
+
+## Vùng A — `As-Built` (Đọc theo nhu cầu `On-Demand`)
+
+### Lớp 1 — Độc lập Nền tảng (*What & Rules*)
+| Miền | File nguồn sự thật | Khi nào cần mở |
+| :--- | :--- | :--- |
+| 1. Nghiệp vụ & Luật cốt lõi | [product-spec.md](./product-spec.md) | Sửa luồng nghiệp vụ, công thức, state machine, validation, edge cases |
+| 2. Giao diện & Trải nghiệm | [ui-ux.md](./ui-ux.md) *(bỏ dòng này nếu không có UI)* | Sửa layout, design tokens, component chuẩn, responsive, tương tác |
+| 3. Bảo mật & Nghiệm thu | [security-and-acceptance.md](./security-and-acceptance.md) | Đụng auth/phân quyền/mã hóa, hoặc cần viết/kiểm chứng kịch bản cốt lõi |
+
+### Lớp 2 — Gắn Nền tảng & Vận hành (*How & Ops*)
+| Miền | File nguồn sự thật | Khi nào cần mở |
+| :--- | :--- | :--- |
+| 4. Kiến trúc, Anti-Patterns & ADR | [architecture.md](./architecture.md) · [anti-patterns.md](./anti-patterns.md) · [adr/](./adr/) | Thêm module, đổi dependency, kiểm tra bẫy cũ hoặc quyết định kiến trúc |
+| 5. Dữ liệu, API & Hằng số bất biến | [data-and-contracts.md](./data-and-contracts.md) | Đổi schema DB, API/CLI/Event, định dạng mã hóa/backup tương thích cũ |
+| 6. Vận hành & Rebuild từ số 0 | [runbook.md](./runbook.md) | Cài local, triển khai, phục hồi backup, kiểm kê tài sản nhị phân |
+
+---
+
+## Vùng B — Tiền-Triển-Khai (`docs/rfc/`)
+- Mẫu chuẩn duy nhất: [rfc/_template.md](./rfc/_template.md).
+- Trạng thái hợp lệ (`Status:` đặt trong 5 dòng đầu): `EXPLORING` · `READY_TO_BUILD` · `IMPLEMENTED` · `REJECTED` · `SUPERSEDED`.
+- Khi một RFC được triển khai xong: thăng cấp đặc tả chính thức vào Vùng A (`As-Built`) + `adr/` (nếu cần), sau đó đổi trạng thái RFC sang `IMPLEMENTED`.
+
+---
+
+## Lối vào Dựng lại Từ Số 0 (`Rebuild-from-Zero Order`)
+Khi mất toàn bộ mã nguồn và `tests/`, đọc tuần tự theo đúng thứ tự sau trước khi viết dòng code đầu tiên:
+1. [../AGENTS.md](../AGENTS.md) và [../STATE.md](../STATE.md)
+2. [product-spec.md](./product-spec.md) → [ui-ux.md](./ui-ux.md) *(nếu có)* → [security-and-acceptance.md](./security-and-acceptance.md)
+3. [architecture.md](./architecture.md) → [anti-patterns.md](./anti-patterns.md) → toàn bộ [adr/](./adr/)
+4. [data-and-contracts.md](./data-and-contracts.md) → [runbook.md](./runbook.md) → `../.env.example`
