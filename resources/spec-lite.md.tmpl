@@ -1,0 +1,33 @@
+# <Tên dự án> — Đặc tả
+
+## As-Built
+
+<Mô tả hành vi đã kiểm chứng. Đánh dấu [CẦN XÁC NHẬN] cho chi tiết còn thiếu.>
+
+### Mục tiêu và hành vi
+- <Ai sử dụng, vấn đề cần giải quyết, luồng chính và giới hạn.>
+- <Đầu vào, đầu ra, quy tắc, giá trị mặc định, lỗi, tình huống biên và ví dụ giả lập.>
+
+### Kiến trúc và dữ liệu
+- <Điểm vào, thành phần, thứ tự gọi, định dạng dữ liệu và hợp đồng cần giữ.>
+- <Quyền truy cập, giới hạn an toàn, cấu hình ngoài Git và chỗ quản lý bí mật nếu có.>
+
+### Dựng lại và nghiệm thu
+1. <Runtime, phiên bản, điều kiện cài đặt, lệnh cài và cách khôi phục tài sản cần thiết.>
+2. <Cách cấu hình, chạy, kiểm chứng và xử lý lỗi thường gặp.>
+3. <Kịch bản thành công, thất bại và kết quả quan sát được với dữ liệu giả.>
+
+## RFC
+
+Mỗi chủ đề có một tiêu đề cấp 3 và đúng một dòng trạng thái trong 5 dòng đầu tính từ tiêu đề. Sao chép nội dung mẫu ra ngoài khối mã khi có đề xuất mới.
+
+```markdown
+### <Tên chủ đề>
+Status: EXPLORING
+- Đề xuất và lý do — <điểm mới, phạm vi, rủi ro và cách kiểm chứng>.
+- Đã xác nhận — <quyết định và căn cứ hoặc “Chưa chốt”>.
+- Phương án đã loại — <lý do nếu có>.
+- Câu hỏi mở — <điểm cần chốt nếu có>.
+```
+
+Dùng `EXPLORING` khi đang bàn, `READY_TO_BUILD` khi đã chốt và `REJECTED` khi đã bác bỏ. Với `SUPERSEDED`, dẫn tới chủ đề thay thế bằng liên kết dạng `[Chủ đề mới](./spec.md#chu-de-moi)`. Sau khi triển khai, kiểm chứng và cập nhật As-Built, chuyển sang `IMPLEMENTED` và dẫn tới phần tương ứng.

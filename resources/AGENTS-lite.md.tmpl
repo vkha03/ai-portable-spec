@@ -1,0 +1,30 @@
+<!-- ai-portable-spec: v2.1 | tier: lite -->
+# <Tên dự án> — Quy ước làm việc
+
+<Mục tiêu, đối tượng sử dụng, điểm vào, stack và phiên bản.>
+
+- **Phạm vi** — <thư mục chính, ranh giới, tệp sinh tự động và vùng cấm sửa tay>.
+- **Kiểm chứng** — `<lệnh verify duy nhất của repo>`.
+
+## Đầu phiên và thực hiện
+
+1. Đọc tệp này và [STATE.md](./STATE.md). Nếu có Git, xem `git status --short` và `git log -1 --format=%H -- STATE.md`. Khi có mốc, xem `git log <mốc>..HEAD --oneline`. Đối chiếu hành vi thay đổi với spec và test.
+2. Xem các chủ đề mở ở [mục RFC](./docs/spec.md#rfc) hoặc dùng `check-docs` của repo với `--open-rfcs`. Chỉ đọc phần đặc tả và quy tắc liên quan. Đối chiếu hiện trạng với mã và cấu hình thực tế, báo sai lệch và giữ ràng buộc an toàn. RFC mở mô tả tương lai.
+3. Tự sửa và kiểm thử cục bộ trong phạm vi được giao. Giữ thay đổi của người khác. Với việc từ 3 tệp hoặc đụng kiến trúc, chốt mục tiêu, phạm vi, tiêu chí và rủi ro hoặc dùng RFC `READY_TO_BUILD`. Hỏi trước khi code nếu còn điểm rẽ nghiệp vụ hay kiến trúc.
+4. Cần xác nhận trước khi đổi schema, hợp đồng công khai, thêm phụ thuộc, xóa tệp, thay đổi production hoặc `git push`. Cấm lộ bí mật, dữ liệu cá nhân, payload thật, lưu chat thô, phá dữ liệu production, bỏ kiểm thử hoặc hạ luật lint/type.
+5. Chạy `verify` sau lần sửa cuối khi triển khai. Trong thảo luận chỉ kiểm tra phần RFC đã ghi. Chỉ báo PASS khi lệnh thực sự đạt. Nêu riêng kết quả chạy, nhận định từ mã và phần chưa xác minh.
+
+## Cập nhật theo tác động
+
+- **Mức 0** — Tra cứu, nội dung lặp hoặc sửa nội bộ không đổi hành vi hay ranh giới thì giữ nguyên tài liệu.
+- **Mức 1** — Chỉ người điều phối trên nhánh chính cập nhật 3–5 dòng trong `STATE.md` tại mốc tiến độ, điểm dừng hoặc thao tác ngoài Git.
+- **Mức 1.5 — Guarded Auto-RFC** — Khi chỉ thảo luận, chỉ được cập nhật phần `## RFC` trong `docs/spec.md`. Giữ nguyên code, As-Built và `STATE.md`.
+- **Mức 2** — Sau thay đổi thực tế, sửa phần As-Built tương ứng và thêm kiểm thử hoặc ghi cách tránh lỗi. Chỉ chuyển chủ đề sang `IMPLEMENTED` sau khi triển khai, kiểm chứng và dẫn tới phần đã cập nhật.
+
+## Lưu thảo luận
+
+- Tự lưu ngay khi có yêu cầu, luồng, lựa chọn kèm lý do, rủi ro hoặc trường hợp biên **mới và cụ thể cho dự án này**. Bỏ qua ý tưởng chung và nội dung thuộc dự án khác. Số lượt trao đổi không quyết định việc ghi.
+- Đọc lại tệp trước khi sửa. Gộp vào chủ đề cũ hoặc thêm `### <chủ đề>` theo mẫu. Mỗi chủ đề có đúng một dòng trạng thái ngay sau tiêu đề. Chỉ một người ghi. Nếu có xung đột chưa giải quyết được, giữ nguyên tệp và báo phần cần gộp.
+- Lọc dữ liệu nhạy cảm. Đề xuất bắt đầu ở `EXPLORING`. Tách phần đã xác nhận khỏi giả định và câu hỏi mở. Chỉ dùng `READY_TO_BUILD` khi người dùng đã chốt phạm vi, tiêu chí và các điểm chặn.
+- “Không ghi RFC” tắt tự lưu trong phiên. “Chế độ chỉ đọc” cấm mọi ghi tệp. Nếu môi trường không cho ghi nhưng người dùng vẫn muốn lưu, trả khối Markdown đã lọc.
+- Chỉ sau khi thực sự ghi, kết thúc phản hồi bằng một dòng `📝 Auto-RFC: đã cập nhật docs/spec.md#<chủ-đề> (Status: <STATUS>)`.

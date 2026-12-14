@@ -1,30 +1,13 @@
 #!/usr/bin/env node
-/**
- * check-docs.mjs — OS-agnostic documentation gate for ai-portable-spec: v2.
- * Zero external dependencies. Runs identically on Windows, macOS, Linux, and CI.
- *
- * Checks:
- *   1. Line limits: AGENTS.md <= 150, sub-project AGENTS.md <= 80, STATE.md <= 60
- *   2. Zero broken relative Markdown links across active docs (including docs/rfc/)
- *   3. Zero obvious secrets/credentials across active docs & .env.example
- *   4. Valid RFC Status: within first 5 lines of docs/rfc/*.md (+ non-blocking warning for IMPLEMENTED)
- */
-
+/** Read-only ai-portable-spec v2.1 docs gate. Node 20+, no dependencies. */
 import fs from "node:fs";
 import path from "node:path";
 
-const MAX_ROOT_AGENTS_LINES = 150;
-const MAX_SUB_AGENTS_LINES = 80;
-const MAX_STATE_LINES = 60;
-
-const VALID_RFC_STATUS_LIST = [
-  "EXPLORING",
-  "READY_TO_BUILD",
-  "IMPLEMENTED",
-  "REJECTED",
-  "SUPERSEDED",
-];
-const VALID_RFC_STATUSES = new Set(VALID_RFC_STATUS_LIST);
+const HEADER = /^<!-- ai-portable-spec: (v2(?:\.1)?) \| tier: (lite|standard|full) -->$/;
+const LITE_SECTION = /^ {0,3}##\s+(?:RFC|Đang thảo luận \/ Chưa triển khai \(RFC\))\s*$/;
+const STATUSES = new Set(["EXPLORING", "READY_TO_BUILD", "IMPLEMENTED", "REJECTED", "SUPERSEDED"]);
+const STATUS_LABEL = /^\s*(?:[-*]\s*)?(?:\*\*|__)?status(?:\*\*|__)?\s*:\s*/i;
+const STATUS_VALUE = /^(?:\*\*|__)?\s*`?([A-Za-z0-9_]+)`?\s*(?:\*\*|__)?\s*$/;
 
 const IGNORED_DIRS = new Set([
   ".git",
@@ -43,22 +26,21 @@ const IGNORED_DIRS = new Set([
   ".pytest_cache",
   "target",
   "vendor",
-  ".agents",
   ".idea",
   ".vscode",
 ]);
 
 const SECRET_RULES = [
-  { name: "Private key block", regex: /-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----/ },
-  { name: "AWS Access Key ID", regex: /\bAKIA[0-9A-Z]{16}\b/ },
-  { name: "GitHub classic token", regex: /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b/ },
-  { name: "GitHub fine-grained token", regex: /\bgithub_pat_[A-Za-z0-9_]{22,}\b/ },
-  { name: "Anthropic API key", regex: /\bsk-ant-[A-Za-z0-9_-]{20,}\b/ },
-  { name: "OpenAI/Stripe live key", regex: /\b(?:sk-proj-|sk_live_|rk_live_)[A-Za-z0-9_-]{20,}\b/ },
-  { name: "Generic sk- secret key", regex: /\bsk-[A-Za-z0-9]{32,}\b/ },
-  { name: "Google API key", regex: /\bAIza[0-9A-Za-z_-]{35}\b/ },
-  { name: "Slack token", regex: /\bxox[baprs]-[0-9A-Za-z-]{10,}\b/ },
-  { name: "Hardcoded JWT token", regex: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/ },
+  /-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----/,
+  /\bAKIA[0-9A-Z]{16}\b/,
+  /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b/,
+  /\bgithub_pat_[A-Za-z0-9_]{22,}\b/,
+  /\bsk-ant-[A-Za-z0-9_-]{20,}\b/,
+  /\b(?:sk-proj-|sk_live_|rk_live_)[A-Za-z0-9_-]{20,}\b/,
+  /\bsk-[A-Za-z0-9]{32,}\b/,
+  /\bAIza[0-9A-Za-z_-]{35}\b/,
+  /\bxox[baprs]-[0-9A-Za-z-]{10,}\b/,
+  /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/,
 ];
 
 const CONN_STRING_REGEX =
@@ -67,307 +49,307 @@ const CONN_STRING_REGEX =
 const PLACEHOLDER_PASSWORD_REGEX =
   /^(?:<[^>]+>|\$\{[^}]+\}|YOUR_[A-Z0-9_]+|REPLACE_[A-Z0-9_]+|CHANGE_?ME|PASSWORD|PASS|SECRET|EXAMPLE|DUMMY|PLACEHOLDER|XXX+|\*+|\.{3,})$/i;
 
-function parseArgs(argv) {
-  let rootDir = process.cwd();
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === "--help" || arg === "-h") {
-      console.log("Usage: node scripts/check-docs.mjs [--root <repo-path>]");
-      process.exit(0);
-    }
-    if (arg === "--root") {
-      if (!argv[i + 1]) {
-        console.error("[FAIL] Missing value for --root");
-        process.exit(1);
-      }
-      rootDir = path.resolve(argv[i + 1]);
-      i += 1;
-    } else {
-      console.error(`[FAIL] Unknown argument: ${arg}`);
-      process.exit(1);
+function hasSecret(value) {
+  if (SECRET_RULES.some(pattern => pattern.test(value))) return true;
+  for (const match of value.matchAll(CONN_STRING_REGEX)) {
+    if (!PLACEHOLDER_PASSWORD_REGEX.test(match[1])) return true;
+  }
+  return false;
+}
+
+function unsafeName(name) {
+  for (let i = 0; i < 4; i++) {
+    if (hasSecret(name) || /[\p{C}\p{Zl}\p{Zp}]/u.test(name)) return true;
+    if (!/%[0-9a-f]{2}/i.test(name)) return false;
+    try {
+      name = decodeURIComponent(name.replace(/%(?![0-9a-f]{2})/gi, "%25"));
+    } catch {
+      return true;
     }
   }
-  return rootDir;
+  return true;
 }
 
-function toPosixRel(rootDir, absPath) {
-  return path.relative(rootDir, absPath).split(path.sep).join("/");
+function location(file, line) {
+  return (unsafeName(file) ? "[redacted]" : file) + ":" + line;
 }
 
-function readNormalizedLines(filePath) {
-  const raw = fs.readFileSync(filePath, "utf8");
-  if (raw.length === 0) return [];
-  const normalized = raw.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-  const withoutTrailing = normalized.endsWith("\n") ? normalized.slice(0, -1) : normalized;
-  return withoutTrailing.split("\n");
+let errors = 0, warnings = 0, docs = 0, rfcs = 0;
+
+function fail(code, file, line = 1) {
+  errors++;
+  console.error("[FAIL]", code, location(file, line));
 }
 
-function walkFiles(dir, predicate, results = []) {
-  if (!fs.existsSync(dir)) return results;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name);
+function warn(code, file, line = 1) {
+  warnings++;
+  console.log("[WARN]", code, location(file, line));
+}
+
+function parseArgs(args) {
+  let root, open = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "-h" || arg === "--help") return { help: true };
+    if (arg === "--open-rfcs" && !open) open = true;
+    else if (arg === "--root" && !root && args[i+1] && !args[i+1].startsWith("-")) root = args[++i];
+    else return null;
+  }
+  return { root: path.resolve(root || "."), open };
+}
+
+// Derive required-file presence from this walk, never from a direct read
+// through a possibly linked parent. Dirent excludes symlinks and junctions.
+function* walk(root, dir = "") {
+  let entries;
+  try {
+    entries = fs.readdirSync(path.join(root, dir), { withFileTypes: true });
+  } catch {
+    fail("IO_ERROR", dir || ".");
+    return;
+  }
+  for (const entry of entries) {
+    const file = dir ? dir + "/" + entry.name : entry.name;
     if (entry.isDirectory()) {
-      if (!IGNORED_DIRS.has(entry.name)) {
-        walkFiles(fullPath, predicate, results);
-      }
-    } else if (entry.isFile() && predicate(fullPath, entry.name)) {
-      results.push(fullPath);
-    }
-  }
-  return results;
-}
-
-function stripFencedCodeKeepLines(lines) {
-  const out = [];
-  let inFence = false;
-  let fenceChar = "";
-  let fenceLen = 0;
-
-  for (const line of lines) {
-    const openMatch = line.match(/^\s*(`{3,}|~{3,})/);
-    if (!inFence && openMatch) {
-      inFence = true;
-      fenceChar = openMatch[1][0];
-      fenceLen = openMatch[1].length;
-      out.push("");
-      continue;
-    }
-    if (inFence) {
-      const closeRegex = new RegExp(`^\\s*${fenceChar}{${fenceLen},}\\s*$`);
-      if (closeRegex.test(line)) {
-        inFence = false;
-        fenceChar = "";
-        fenceLen = 0;
-      }
-      out.push("");
-      continue;
-    }
-    out.push(line);
-  }
-  return out;
-}
-
-function stripInlineCode(line) {
-  return line.replace(/`[^`]*`/g, "");
-}
-
-function extractLinkTarget(rawInsideParens) {
-  const trimmed = rawInsideParens.trim();
-  if (!trimmed) return "";
-  if (trimmed.startsWith("<")) {
-    const closeIdx = trimmed.indexOf(">");
-    if (closeIdx > 1) return trimmed.slice(1, closeIdx).trim();
-  }
-  const spaceIdx = trimmed.search(/\s/);
-  return spaceIdx === -1 ? trimmed : trimmed.slice(0, spaceIdx);
-}
-
-function isExternalOrAnchor(target) {
-  return (
-    !target ||
-    target.startsWith("#") ||
-    /^(?:https?:|mailto:|tel:|data:|javascript:|file:|conversation:|sidecar:)/i.test(target)
-  );
-}
-
-function checkLinksInFile(rootDir, filePath, lines, errors) {
-  const relFile = toPosixRel(rootDir, filePath);
-  const codeStripped = stripFencedCodeKeepLines(lines);
-  const linkRegex = /!?\[[^\]]*\]\(([^)]+)\)/g;
-
-  for (let i = 0; i < codeStripped.length; i += 1) {
-    const cleanLine = stripInlineCode(codeStripped[i]);
-    let match;
-    linkRegex.lastIndex = 0;
-    while ((match = linkRegex.exec(cleanLine)) !== null) {
-      const rawTarget = extractLinkTarget(match[1]);
-      if (isExternalOrAnchor(rawTarget)) continue;
-
-      const withoutFragment = rawTarget.split("#")[0].split("?")[0];
-      if (!withoutFragment) continue;
-
-      let decodedPath = withoutFragment;
-      try {
-        decodedPath = decodeURIComponent(withoutFragment);
-      } catch {
-        // Keep raw path if URI decoding fails
-      }
-
-      const resolved = decodedPath.startsWith("/")
-        ? path.resolve(rootDir, decodedPath.slice(1))
-        : path.resolve(path.dirname(filePath), decodedPath);
-
-      if (!fs.existsSync(resolved)) {
-        errors.push(`Broken relative link in ${relFile}:${i + 1} -> ${rawTarget}`);
-      }
+      if (IGNORED_DIRS.has(entry.name) || /(?:^|\/)docs\/archive$/i.test(file)) continue;
+      yield* walk(root, file);
+    } else if (entry.isFile() && (/\.md$/i.test(file) || entry.name === ".env.example")) {
+      yield file;
     }
   }
 }
 
-function checkSecretsInFile(rootDir, filePath, lines, errors) {
-  const relFile = toPosixRel(rootDir, filePath);
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
-    for (const rule of SECRET_RULES) {
-      if (rule.regex.test(line)) {
-        errors.push(`Potential secret (${rule.name}) in ${relFile}:${i + 1}`);
-      }
-    }
-    CONN_STRING_REGEX.lastIndex = 0;
-    let connMatch;
-    while ((connMatch = CONN_STRING_REGEX.exec(line)) !== null) {
-      const password = connMatch[1];
-      if (!PLACEHOLDER_PASSWORD_REGEX.test(password)) {
-        errors.push(`Potential secret (Connection string credential) in ${relFile}:${i + 1}`);
-      }
-    }
-  }
+function readLines(root, file) {
+  const bytes = fs.readFileSync(path.join(root, file));
+  const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  return text ? text.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n") : [];
 }
 
-function checkRfcFiles(rootDir, errors, warnings) {
-  const rfcDir = path.join(rootDir, "docs", "rfc");
-  if (!fs.existsSync(rfcDir) || !fs.statSync(rfcDir).isDirectory()) return 0;
-
-  const rfcFiles = walkFiles(rfcDir, (_full, name) => {
-    const lower = name.toLowerCase();
-    return lower.endsWith(".md") && lower !== "_template.md" && lower !== "readme.md";
+// Preserve line offsets and code-only link labels. Keep backticks around
+// literal status names, since they are allowed by the legacy declaration.
+function markdown(lines) {
+  let fence, comment = false;
+  const blocks = lines.map(raw => {
+    const marker = raw.match(/^\s*(?:>\s*)*(`{3,}|~{3,})(.*)$/);
+    if (fence) {
+      if (marker && marker[1].startsWith(fence) && !marker[2].trim()) fence = null;
+      return "";
+    }
+    if (marker && !comment) {
+      fence = marker[1];
+      return "";
+    }
+    let visible = "", i = 0;
+    while (i < raw.length) {
+      if (comment) {
+        const end = raw.indexOf("-->", i);
+        if (end < 0) break;
+        comment = false;
+        i = end + 3;
+      } else {
+        const start = raw.indexOf("<!--", i);
+        if (start < 0) return visible + raw.slice(i);
+        visible += raw.slice(i, start);
+        comment = true;
+        i = start + 4;
+      }
+    }
+    return visible;
   });
+  const inline = /(?<![\\`])(`+)(?!`)(.*?)(?<!`)\1(?!`)/gs;
+  return blocks.join("\n").replace(inline, (span, ticks, content) =>
+    ticks === "`" && STATUSES.has(content.toUpperCase()) ? span : "x" + span.replace(/[^\n]/g, "")
+  ).split("\n");
+}
 
-  const statusLineRegex =
-    /^\s*(?:[-*>]\s*)?(?:\*\*|__)?status(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s*`?([A-Za-z0-9_]+)`?\s*(?:\*\*|__)?\s*$/i;
+function destination(value) {
+  if (value.startsWith("<")) {
+    const end = value.indexOf(">");
+    return end < 0 ? "" : value.slice(1, end);
+  }
+  let depth = 0, i = 0;
+  for (; i < value.length; i++) {
+    if (value[i] === "\\" && i + 1 < value.length) i++;
+    else if (/\s/.test(value[i])) break;
+    else if (value[i] === "(") depth++;
+    else if (value[i] === ")" && depth-- === 0) break;
+  }
+  return value.slice(0, i).replace(/\\([()\\ ])/g, "$1");
+}
 
-  for (const filePath of rfcFiles) {
-    const relFile = toPosixRel(rootDir, filePath);
-    const lines = readNormalizedLines(filePath);
-    const headLines = lines.slice(0, 5);
-    const matches = [];
-
-    for (const line of headLines) {
-      const m = line.match(statusLineRegex);
-      if (m) matches.push(m[1].toUpperCase());
-    }
-
-    if (matches.length === 0) {
-      errors.push(
-        `Missing valid 'Status:' in first 5 lines of ${relFile} (expected: ${VALID_RFC_STATUS_LIST.join("|")})`
-      );
-      continue;
-    }
-    if (matches.length > 1) {
-      errors.push(`Multiple 'Status:' declarations in first 5 lines of ${relFile}`);
-      continue;
-    }
-
-    const status = matches[0];
-    if (!VALID_RFC_STATUSES.has(status)) {
-      errors.push(
-        `Invalid RFC status '${status}' in ${relFile} (expected: ${VALID_RFC_STATUS_LIST.join("|")})`
-      );
-      continue;
-    }
-
-    if (status === "IMPLEMENTED") {
-      warnings.push(
-        `RFC marked IMPLEMENTED still active in ${relFile} -- verify promotion to As-Built and archive/clean up`
-      );
+function* localLinks(line) {
+  const targets = /(?<!\\)\[(?:[^\[\]\\]|\\.|\[[^\]]*\])*\]\(\s*|^ {0,3}\[[^\]]+\]:\s*/g;
+  for (const match of line.matchAll(targets)) {
+    const target = destination(line.slice(match.index + match[0].length)).split(/[?#]/, 1)[0];
+    if (!target || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(target)) continue;
+    try {
+      yield decodeURIComponent(target.replace(/%(?![0-9a-f]{2})/gi, "%25"));
+    } catch {
+      yield "";
     }
   }
+}
 
-  return rfcFiles.length;
+function linkExists(root, file, target) {
+  const local = target.replaceAll("\\", "/");
+  if (!local || /[:\0]/.test(local) || local.startsWith("//")) return false;
+  let current = local.startsWith("/") ? root : path.dirname(path.join(root, file));
+  let directory = true;
+  try {
+    for (const part of local.split("/")) {
+      if (part === "." || !part) continue;
+      if (!directory) return false;
+      if (part === "..") {
+        if (current === root) return false;
+        current = path.dirname(current);
+      } else {
+        current = path.join(current, part);
+        const stat = fs.lstatSync(current);
+        directory = stat.isDirectory();
+        if (!directory && !stat.isFile()) return false;
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function checkRfc(file, rows, start, end, open) {
+  rfcs++;
+  let status, line;
+  for (let i = start; i < end; i++) {
+    const label = rows[i].match(STATUS_LABEL);
+    if (!label) continue;
+    const value = rows[i].slice(label[0].length).match(STATUS_VALUE)?.[1].toUpperCase();
+    if (status || i >= start + 5 || !STATUSES.has(value)) return fail("RFC_STATUS", file, i + 1);
+    status = value;
+    line = i + 1;
+  }
+  if (!status) return fail("RFC_STATUS", file, start + 1);
+  if (open) {
+    if (status === "EXPLORING" || status === "READY_TO_BUILD") console.log(location(file, line), status);
+    return;
+  }
+  if (status === "IMPLEMENTED") warn("RFC_IMPLEMENTED", file, line);
+  const section = rows.slice(start, end);
+  if (status === "SUPERSEDED" && !section.some(row =>
+    [...localLinks(row)].some(target => /\.md$/i.test(target))
+  )) warn("RFC_REPLACEMENT", file, line);
+  if (status === "READY_TO_BUILD" && section.some(row => row.includes("[CẦN XÁC NHẬN]"))) {
+    warn("RFC_OPEN_QUESTION", file, line);
+  }
+}
+
+function checkLite(file, rows, open) {
+  let inside = false, found = false, start;
+  for (let i = 0; i <= rows.length; i++) {
+    const line = rows[i] || "";
+    const boundary = i === rows.length || /^ {0,3}#{1,2}(?:\s|$)/.test(line);
+    const topic = /^ {0,3}###(?:\s|$)/.test(line);
+    if (start !== undefined && (boundary || topic)) {
+      checkRfc(file, rows, start, i, open);
+      start = undefined;
+    }
+    if (boundary) {
+      inside = LITE_SECTION.test(line);
+      found ||= inside;
+    }
+    if (inside && topic) start = i;
+  }
+  return found;
+}
+
+function checkStructure(files, header, liteHeading) {
+  function requireFile(file) {
+    if (!files.has(file)) fail("MISSING_FILE", file);
+    else if (!files.get(file)) fail("EMPTY_FILE", file);
+  }
+  requireFile("AGENTS.md");
+  requireFile("STATE.md");
+  if (!files.get("AGENTS.md")) return;
+  const spec = header?.match(HEADER);
+  if (!spec) return fail("SPEC_HEADER", "AGENTS.md");
+  if (spec[1] === "v2") return warn("LEGACY_V2", "AGENTS.md");
+  if (spec[2] === "lite") {
+    requireFile("docs/spec.md");
+    if (files.get("docs/spec.md") && !liteHeading) fail("TIER_STRUCTURE", "docs/spec.md");
+    return;
+  }
+  for (const file of ["docs/README.md", "docs/rfc/_template.md", "CHANGELOG.md", ".env.example"]) {
+    requireFile(file);
+  }
+  if (spec[2] === "full" && ![...files].some(([file, nonempty]) => nonempty && /^docs\/adr\/[^/]+\.md$/i.test(file))) {
+    fail("TIER_STRUCTURE", "docs/adr");
+  }
+}
+
+function check({ root, open }) {
+  if (!fs.lstatSync(root).isDirectory()) return fail("IO_ERROR", ".");
+  const files = new Map();
+  let header, liteHeading;
+  for (const file of [...walk(root)].sort()) {
+    const name = path.posix.basename(file);
+    const rfc = /(?:^|\/)docs\/rfc\//i.test(file) && /\.md$/i.test(file) && !/^(?:readme|_template)\.md$/i.test(name);
+    const spec = /(?:^|\/)docs\/spec\.md$/i.test(file);
+    if (open && !rfc && !spec) continue;
+    if (unsafeName(file)) fail("SECRET", file);
+    let lines;
+    try {
+      lines = readLines(root, file);
+    } catch {
+      fail("IO_ERROR", file);
+      continue;
+    }
+    const nonempty = lines.some(line => line.trim());
+    if ((rfc || file.endsWith("/AGENTS.md")) && !nonempty) fail("EMPTY_FILE", file);
+    if (!open) {
+      files.set(file, nonempty);
+      if (file === "AGENTS.md") header = lines[0];
+      const limit = file === "STATE.md" ? 60 : name === "AGENTS.md" ? (file === name ? 150 : 80) : Infinity;
+      if (lines.length > limit) fail("LINE_LIMIT", file, limit + 1);
+      lines.forEach((line, i) => {
+        if (hasSecret(line)) fail("SECRET", file, i + 1);
+      });
+      if (name === ".env.example") continue;
+      docs++;
+    }
+    const rows = markdown(lines);
+    if (!open) rows.forEach((prose, i) => {
+      for (const target of localLinks(prose)) {
+        if (!linkExists(root, file, target)) fail("BROKEN_LINK", file, i + 1);
+      }
+    });
+    if (rfc) checkRfc(file, rows, 0, rows.length, open);
+    if (spec) {
+      const found = checkLite(file, rows, open);
+      if (file === "docs/spec.md") liteHeading = found;
+    }
+  }
+  if (!open) checkStructure(files, header, liteHeading);
 }
 
 function main() {
-  const rootDir = parseArgs(process.argv.slice(2));
-  const errors = [];
-  const warnings = [];
-
-  if (!fs.existsSync(rootDir) || !fs.statSync(rootDir).isDirectory()) {
-    console.error(`[FAIL] Root directory does not exist: ${rootDir}`);
-    process.exit(1);
+  const options = parseArgs(process.argv.slice(2));
+  if (!options || options.help) {
+    const file = path.basename(process.argv[1]);
+    const program = !unsafeName(file) && /^[a-zA-Z0-9_.-]+$/.test(file) ? file : "<checker>";
+    const usage = `Usage: node ${program} [--root PATH] [--open-rfcs]`;
+    if (!options) console.error("[FAIL] USAGE", usage);
+    else console.log(usage);
+    return options ? 0 : 2;
   }
-
-  // 1. Check required root files and line limits
-  const rootAgents = path.join(rootDir, "AGENTS.md");
-  const rootState = path.join(rootDir, "STATE.md");
-
-  if (!fs.existsSync(rootAgents)) {
-    errors.push("Missing required root file: AGENTS.md");
-  } else {
-    const count = readNormalizedLines(rootAgents).length;
-    if (count > MAX_ROOT_AGENTS_LINES) {
-      errors.push(`AGENTS.md exceeds line limit: ${count} > ${MAX_ROOT_AGENTS_LINES}`);
-    }
+  check(options);
+  if (!options.open) {
+    const report = errors ? console.error : console.log;
+    report(errors ? "[FAIL]" : "[PASS]", "check-docs", docs, "docs,", rfcs, "RFCs,", errors, "errors,", warnings, "warnings");
   }
-
-  if (!fs.existsSync(rootState)) {
-    errors.push("Missing required root file: STATE.md");
-  } else {
-    const count = readNormalizedLines(rootState).length;
-    if (count > MAX_STATE_LINES) {
-      errors.push(`STATE.md exceeds line limit: ${count} > ${MAX_STATE_LINES}`);
-    }
-  }
-
-  // Sub-project AGENTS.md (Monorepo)
-  const allAgentsFiles = walkFiles(rootDir, (_full, name) => name === "AGENTS.md");
-  for (const filePath of allAgentsFiles) {
-    if (path.resolve(filePath) === path.resolve(rootAgents)) continue;
-    const count = readNormalizedLines(filePath).length;
-    if (count > MAX_SUB_AGENTS_LINES) {
-      errors.push(
-        `Sub-project ${toPosixRel(rootDir, filePath)} exceeds line limit: ${count} > ${MAX_SUB_AGENTS_LINES}`
-      );
-    }
-  }
-
-  // 2. Gather active Markdown docs for link & secret checks
-  const activeMdSet = new Set();
-  for (const name of ["AGENTS.md", "STATE.md", "CLAUDE.md", "README.md", "CHANGELOG.md"]) {
-    const p = path.join(rootDir, name);
-    if (fs.existsSync(p) && fs.statSync(p).isFile()) {
-      activeMdSet.add(path.resolve(p));
-    }
-  }
-  for (const p of allAgentsFiles) {
-    activeMdSet.add(path.resolve(p));
-  }
-  for (const p of walkFiles(path.join(rootDir, "docs"), (_full, name) => name.toLowerCase().endsWith(".md"))) {
-    activeMdSet.add(path.resolve(p));
-  }
-
-  const activeMdFiles = [...activeMdSet].sort();
-  for (const filePath of activeMdFiles) {
-    const lines = readNormalizedLines(filePath);
-    checkLinksInFile(rootDir, filePath, lines, errors);
-    checkSecretsInFile(rootDir, filePath, lines, errors);
-  }
-
-  // Also scan .env.example for obvious secrets
-  const envExample = path.join(rootDir, ".env.example");
-  if (fs.existsSync(envExample) && fs.statSync(envExample).isFile()) {
-    checkSecretsInFile(rootDir, envExample, readNormalizedLines(envExample), errors);
-  }
-
-  // 3. Validate RFC status headers
-  const rfcCount = checkRfcFiles(rootDir, errors, warnings);
-
-  for (const warn of warnings) {
-    console.log(`[WARN] ${warn}`);
-  }
-  for (const err of errors) {
-    console.error(`[FAIL] ${err}`);
-  }
-
-  if (errors.length > 0) {
-    console.error(
-      `[FAIL] check-docs failed (${errors.length} error(s), ${warnings.length} warning(s), ${activeMdFiles.length} doc(s) scanned, ${rfcCount} RFC(s) checked)`
-    );
-    process.exit(1);
-  }
-
-  console.log(
-    `[PASS] check-docs passed (${activeMdFiles.length} doc(s) scanned, ${rfcCount} RFC(s) checked, ${warnings.length} warning(s))`
-  );
+  return errors ? 1 : 0;
 }
 
-main();
+try {
+  process.exitCode = main();
+} catch {
+  fail("IO_ERROR", ".");
+  process.exitCode = 1;
+}

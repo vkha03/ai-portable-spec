@@ -1,32 +1,31 @@
-# RFC: <Tên tính năng / Chủ đề phân tích>
+# RFC — <Tên chủ đề>
 Status: EXPLORING
 Updated: <YYYY-MM-DD>
-<!-- Giá trị Status hợp lệ (BẮT BUỘC giữ dòng Status: trong 5 dòng đầu):
-     EXPLORING | READY_TO_BUILD | IMPLEMENTED | REJECTED | SUPERSEDED -->
 
-## 1. Bối cảnh & Mục tiêu
-- **Bài toán cần giải quyết:** <Mô tả ngắn>
-- **Phạm vi (`In-Scope` / `Non-Goals`):** <Nêu rõ làm gì và cố ý không làm gì>
+<!-- Giữ đúng một dòng trạng thái trong 5 dòng đầu. Xóa gợi ý không áp dụng. -->
 
-## 2. Phương án Đã Xét
-- **Phương án A:** <Tóm tắt ngắn + ưu/nhược>
-- **Phương án B:** <Tóm tắt ngắn + ưu/nhược>
+## Vấn đề và phạm vi
+- <Nhu cầu, ràng buộc hiện tại, mục tiêu và phần nằm ngoài phạm vi.>
 
-## 3. Phương án Chọn & Lý do *(nếu đã chốt)*
-- **Lựa chọn:** `<Phương án X | Chưa chốt>`
-- **Lý do chính:** <Lập luận ngắn gọn dựa trên ràng buộc dự án>
+## Đề xuất đang xem xét
+- <Luồng hoặc phương án đề xuất, giả định, lý do và đánh đổi.>
 
-## 4. Phương án Đã Loại Bỏ & Lý do *(bắt buộc ghi để phiên sau không đề xuất lại)*
-- **<Phương án bị loại>:** <Lý do cụ thể vì sao không dùng>
+## Quyết định đã xác nhận
+- <Chưa chốt hoặc ghi quyết định, ngày xác nhận và căn cứ.>
+- <Phương án đã bác bỏ và lý do nếu có.>
 
-## 5. Edge Cases, Bảo mật & Rủi ro
-- `<Edge case / rủi ro bảo mật / ràng buộc hiệu năng cần xử lý>`
+## Rủi ro và câu hỏi mở
+- <Trường hợp biên, bảo mật, tương thích, dữ liệu hoặc điều kiện vận hành liên quan.>
+- <Điểm cần xác nhận trước khi triển khai, nếu còn.>
 
-## 6. Câu hỏi Mở
-- [ ] `<Câu hỏi cần chốt trước khi chuyển sang READY_TO_BUILD>`
+## Tiêu chí nghiệm thu
+- <Điều kiện đầu vào, thao tác, kết quả quan sát được và cách kiểm chứng.>
 
-## 7. Promotion Checklist *(thực hiện khi code xong)*
-- [ ] Cập nhật đặc tả chính thức vào file `As-Built` tương ứng trong `docs/`
-- [ ] Tạo `docs/adr/XXXX-*.md` nếu có quyết định kiến trúc dài hạn
-- [ ] Thêm kiểm chứng vào `verify` / Golden Acceptance Scenarios
-- [ ] Đổi dòng `Status:` ở đầu file này sang `IMPLEMENTED` (hoặc lưu trữ/dọn)
+## Kết quả
+- <Khi đóng, ghi lý do bác bỏ, liên kết tới RFC thay thế hoặc liên kết tới As-Built và bằng chứng kiểm chứng.>
+
+<!--
+EXPLORING khi đang xem xét. Chỉ dùng READY_TO_BUILD sau khi người dùng chốt phạm vi và tiêu chí, không còn điểm chặn.
+REJECTED khi đã bác bỏ. SUPERSEDED khi đã có RFC thay thế, kèm liên kết Markdown tương đối đến tệp .md mới.
+IMPLEMENTED sau khi triển khai, kiểm chứng, cập nhật As-Built và ADR nếu cần.
+-->

@@ -1,106 +1,53 @@
-# Rebuild-from-Zero Blueprint & RFC Architecture (`ai-portable-spec: v2`)
+# Thiết kế kho cho ai-portable-spec v2.1
 
-Tài liệu tham chiếu chi tiết cho **Pha 3** của skill `ai-portable-repo`. Chỉ đọc khi bắt đầu dựng hoặc hợp nhất bộ tài liệu `On-Demand` của kho mã nguồn.
+## Chọn mức và cấu trúc
 
----
+Chọn theo rủi ro cao nhất. Một dịch vụ nhỏ có giao dịch tiền thật, dữ liệu nhạy cảm hoặc khôi phục phức tạp vẫn cần Full. Giữ tier hiện có khi phù hợp. Chỉ hạ tier khi có quyết định rõ ràng và đã bảo toàn tri thức.
 
-## 1. Cấu trúc theo Cấp độ (`Tier`)
+| Mức | Dấu hiệu | Tệp nguồn |
+| --- | --- | --- |
+| Lite | Tiện ích, nguyên mẫu ít rủi ro, một luồng đơn giản | [AGENTS Lite](../resources/AGENTS-lite.md.tmpl), [spec Lite](../resources/spec-lite.md.tmpl) thành `docs/spec.md` |
+| Standard | API, ứng dụng hoặc dịch vụ có nhiều luồng, hợp đồng ổn định | [AGENTS](../resources/AGENTS.md.tmpl), [bản đồ](../resources/docs-readme.md.tmpl) thành `docs/README.md`, [mẫu RFC](../resources/rfc-template.md) thành `docs/rfc/_template.md`, `CHANGELOG.md` và `.env.example` |
+| Full | Dữ liệu production, phân quyền phức tạp, nhiều tích hợp hoặc yêu cầu phục hồi cao | Standard cùng ít nhất một ADR thực chất trong `docs/adr/`, kiểm tra ranh giới kiến trúc và CI gọi verify |
 
-### `Tier: Lite` (script / prototype / < 15 file mã nguồn)
-Gộp toàn bộ đặc tả vào **1 file duy nhất `docs/spec.md`** + `.env.example` (chỉ tạo nếu dự án có biến môi trường):
-- **Phần 1 — `As-Built`:**
-  - Mục tiêu & phạm vi (`Goals` / `Non-Goals`)
-  - Input / Output / Validation / Edge cases
-  - Logic cốt lõi, công thức, hằng số bất biến
-  - Biến môi trường & ràng buộc bảo mật (nếu có — tuyệt đối 0 secret)
-  - Kịch bản kiểm chứng cốt lõi
-  - Trình tự dựng lại từ thư mục trắng
-- **Phần 2 — `## Đang thảo luận / Chưa triển khai (RFC)`** (đặt tách biệt ở cuối file):
-  - Mỗi ý tưởng/tính năng đang bàn gắn nhãn `Status: EXPLORING | READY_TO_BUILD | REJECTED`
-  - Chưng cất: phương án chọn, phương án loại + lý do, edge cases, câu hỏi mở
-  - Sau khi code xong: chuyển phần chuẩn lên Phần 1 (`As-Built`) và xóa mục RFC tương ứng.
+Mọi mức dùng [STATE](../resources/STATE.md.tmpl) và [cầu nối CLAUDE](../resources/CLAUDE.md.tmpl). Điền đầy đủ thông tin vào các tài liệu thật. Giữ các ô hướng dẫn điền trong mẫu RFC và ví dụ minh họa đặt trong khối mã. Dòng đầu AGENTS theo mẫu `<!-- ai-portable-spec: v2.1 | tier: standard -->` với tier thực. Tối đa 150 dòng ở gốc, 80 dòng mỗi AGENTS con, 60 dòng STATE. Giới hạn dòng là trần. Tránh nhồi nội dung vào dòng dài. Để sổ đội ngũ và lịch sử ở tệp riêng, nạp phần liên quan. Chỉ tạo cầu nối IDE khác nếu dự án sử dụng.
 
----
+- Lite đặt phần `## RFC` cuối spec. Mỗi đề xuất có tiêu đề `### Tên` và duy nhất một dòng `Status: EXPLORING` trong năm dòng đầu kể từ tiêu đề. Bỏ hướng dẫn ví dụ có thể bị đếm là RFC thật. Chỉ tạo .env.example khi cần.
+- Monorepo dùng quy tắc gốc và chỉ dẫn con theo stack, lệnh riêng và ngoại lệ. Giữ bản đồ chung trỏ đúng miền. Chạy checker với từng root độc lập nếu đó là các dự án chuẩn hóa riêng.
+- Ghi tên và ý nghĩa biến môi trường, dùng giá trị giả an toàn hoặc chú thích khi không cần biến nào. Với Full, chọn quyết định kiến trúc hiện hữu có bằng chứng làm ADR. Kho mới ghi rõ đề xuất và phần chờ duyệt, không bịa quyết định hay trạng thái vận hành.
 
-### `Tier: Standard` & `Full`
-Tạo mới (hoặc hợp nhất bảo toàn vào cấu trúc `docs/` sẵn có mà không làm đứt link):
-- `CHANGELOG.md`
-- `.env.example` (chỉ gồm tên biến + mô tả + giá trị mẫu giả định không nhạy cảm)
-- `docs/README.md` (dùng mẫu `resources/docs-readme.md.tmpl` — bản đồ định tuyến `On-Demand` tách rõ Vùng A `As-Built` vs Vùng B `docs/rfc/`, và lối vào Rebuild từ số 0)
+## Dựng theo thứ tự
 
-#### Vùng A — `As-Built` (BẮT BUỘC phủ kín 6 miền tái tạo, tách rõ 2 lớp)
+1. Khung đầu phiên và bản đồ. Giữ URL/tên tệp cũ nếu có thể. Với kho lớn, làm từng miền và ghi nhận miền chưa xem. Một sự thật có một nơi gốc, các nơi liên quan trỏ đến đó.
+2. Những gì sản phẩm phải làm. Ghi đặc tả độc lập nền tảng ở mức đủ tái hiện các hành vi quan trọng.
+3. Cách hiện thực và vận hành. Ghi hợp đồng, phụ thuộc ngoài Git và trình tự khôi phục. Đối chiếu cả sáu miền dưới đây trong Lite, gộp thành các mục ngắn khi phù hợp.
+4. Cài kiểm tra, nối với quy trình sẵn có và thử lệnh bàn giao. Không để template, liên kết mẫu hay dữ liệu thử trở thành nội dung sản phẩm.
 
-##### Lớp 1 — Độc lập Nền tảng (*What & Rules*)
-1. **Nghiệp vụ & Luật cốt lõi (`docs/product-spec.md`):**
-   - Toàn bộ màn hình / route / lệnh CLI / luồng người dùng chính
-   - Quy tắc validation đầu vào & thông điệp lỗi cốt lõi
-   - **Mọi công thức tính toán**, làm tròn, tiền tệ, đơn vị
-   - **Vòng đời trạng thái (State Machine)** & điều kiện chuyển trạng thái hợp lệ/cấm
-   - Quy tắc sắp xếp, phân trang, múi giờ, locale/ngôn ngữ
-   - Edge cases, hành vi fallback và danh sách **Non-Goals** (những thứ cố ý KHÔNG làm)
-2. **Giao diện & Trải nghiệm (`docs/ui-ux.md` — chỉ tạo khi dự án có UI):**
-   - Design tokens (bảng màu, typography, spacing, radius, dark/light mode nếu có)
-   - Bố cục Desktop vs Mobile / breakpoints
-   - Chuẩn component cốt lõi & trạng thái (loading, empty, error, disabled)
-   - Ngôn ngữ hiển thị, quy ước thuật ngữ UI, phím tắt và hành vi tương tác chính
-3. **Bảo mật & Kịch bản Nghiệm thu Cốt lõi (`docs/security-and-acceptance.md`):**
-   - Mô hình ranh giới tin cậy: Auth / Session / MFA / Fail-Closed / RBAC-ABAC / RLS
-   - Quy tắc che/mã hóa dữ liệu nhạy cảm, cấm rò rỉ qua cache, log, error stack, telemetry
-   - Vùng cấm đụng & bất biến an ninh (Security Invariants)
-   - **Ma trận Kịch bản Nghiệm thu Cốt lõi (`Golden Acceptance Scenarios & Invariants`):** đủ rõ (Given / When / Then + dữ liệu biên) để bất kỳ AI nào tự viết lại bộ test và kiểm chứng khớp 100% hành vi ngay cả khi mất sạch thư mục `tests/`.
+| Miền | Cần đặc tả và kiểm tra |
+| --- | --- |
+| Nghiệp vụ | Người dùng, mục tiêu, ngoài phạm vi, route/lệnh, validation, lỗi, công thức, đơn vị, làm tròn, ngưỡng bằng, trạng thái, phân trang, múi giờ, locale, fallback |
+| UI nếu có | Bố cục, breakpoint, token màu và kiểu chữ, bàn phím, ngôn ngữ, trạng thái chờ, rỗng, lỗi, thao tác chính, tài sản cần bảo toàn |
+| Bảo mật và nghiệm thu | Biên tin cậy, auth/session, MFA, RLS, quyền đọc/ghi và từ chối, mã hóa, cache/log, vùng cấm. Cho mỗi luồng sống còn ghi Given/When/Then, dữ liệu biên, kết quả kỳ vọng và test tương ứng nếu có |
+| Kiến trúc | Module, chiều phụ thuộc, luồng dữ liệu, ADR và phương án loại, ngân sách hiệu năng. Khóa bẫy bằng test hoặc ghi cách sai và đúng khi không tự động hóa được |
+| Dữ liệu và giao tiếp | Bảng, kiểu, khóa, ràng buộc, index, policy, RPC, thứ tự migration, API/CLI/event, idempotency, mã lỗi, phiên bản backup và hằng số tương thích cũ như KDF, AAD, định dạng ciphertext |
+| Vận hành | Phiên bản runtime, lockfile, build, seed, cloud/region, nơi quản lý secret, cách lấy lại quyền, healthcheck, trình tự phục hồi, kiểm kê tài sản và bản sao ngoài máy. Xem [quy trình thử](blind-rebuild-audit.md) |
 
-##### Lớp 2 — Gắn Nền tảng & Vận hành (*How & Ops*)
-4. **Kiến trúc, Hiệu năng & Quyết định (`docs/architecture.md`, `docs/anti-patterns.md`, `docs/adr/0001-*.md`):**
-   - Ranh giới module, chiều phụ thuộc được phép/cấm, luồng dữ liệu end-to-end
-   - Ràng buộc phi chức năng & ngân sách hiệu năng (latency, concurrency, size limit, rate limit)
-   - Thư viện đã chọn / thư viện cấm dùng và lý do (*ADR* — bắt đầu từ `docs/adr/0001-*.md`)
-   - `docs/anti-patterns.md`: ghi cặp **Sai vs Đúng** cho mọi lỗi/bẫy không thể khóa bằng test/lint tự động (**Vòng lặp Tự miễn dịch**)
-5. **Hợp đồng Dữ liệu, API & Hằng số Bất biến (`docs/data-and-contracts.md`):**
-   - Schema đầy đủ: bảng/collection, cột/trường, kiểu dữ liệu, ràng buộc (`PK`, `FK`, `UNIQUE`, `CHECK`), index, RLS policy, RPC/stored procedure, migration invariants
-   - Hợp đồng API / CLI / Event / Webhook: đường dẫn, method, auth, request/response schema, mã lỗi chuẩn, idempotency
-   - **Mọi hằng số tương thích dữ liệu cũ:** thuật toán mã hóa, định dạng phiên bản payload (`enc:v1:...`), AAD/KDF params, schema file backup/export-import để bản dựng lại đọc & giải mã được 100% dữ liệu cũ
-6. **Vận hành & Dựng lại Từ Số 0 (`docs/runbook.md`):**
-   - Cài đặt và chạy local (yêu cầu runtime, lệnh cài, seed dữ liệu dev)
-   - Bảng **`External Topology`** (0 secret): dịch vụ cloud, DB, storage, CI/CD, region, nơi quản lý secret (Vault/Secret Manager), endpoint healthcheck
-   - **Thứ tự dựng lại từng bước từ thư mục trắng:** khởi tạo hạ tầng → áp schema/migration → nạp biến môi trường → phục hồi backup dữ liệu & tài sản nhị phân → chạy kiểm chứng nghiệm thu
-   - Bảng **`Asset & Data Inventory`:** kiểm kê mọi tài sản nhị phân không tái tạo được từ chữ (logo, ảnh, font riêng, chứng chỉ, file mẫu) & vị trí sao lưu DB thật
-   - Quy ước lưu bản sao bộ `AGENTS.md` + `STATE.md` + `docs/` tách rời ngoài máy cục bộ (Git remote / off-site backup).
+## Hợp nhất và nâng cấp
 
-#### Vùng B — Ngăn Tiền-Triển-Khai (`docs/rfc/`)
-- Tạo `docs/rfc/_template.md` từ mẫu `resources/rfc-template.md`.
-- **Trạng thái hợp lệ (`Status:` BẮT BUỘC nằm trong 5 dòng đầu của mỗi file RFC):**
-  - `EXPLORING`: đang phân tích, còn câu hỏi mở hoặc phương án đang cân nhắc
-  - `READY_TO_BUILD`: đã chốt yêu cầu, phương án và edge cases; sẵn sàng lập kế hoạch code
-  - `IMPLEMENTED`: đã triển khai xong và thăng cấp đặc tả sang Vùng A (`As-Built`) + `ADR` (chờ dọn hoặc lưu trữ)
-  - `REJECTED`: đã bác bỏ, giữ lại lý do để các phiên AI sau không đề xuất lại vết xe đổ
-  - `SUPERSEDED`: đã bị thay thế bởi RFC khác (ghi rõ link RFC thay thế)
-- Nếu Pha 2 có tính năng/ý tưởng đang bàn dở ngoài code, tạo ngay file `docs/rfc/<ten-tinh-nang>.md` ở trạng thái `EXPLORING` hoặc `READY_TO_BUILD`.
-- **Luật thăng cấp (`Promotion`):** Khi triển khai xong một RFC, BẮT BUỘC cập nhật đặc tả chính thức vào đúng file `As-Built` tương ứng (+ `ADR` nếu đổi kiến trúc) rồi mới đổi trạng thái RFC sang `IMPLEMENTED`.
+- Trước khi ghi, liệt kê tệp mới, tệp hợp nhất, quy tắc giữ lại và cách phục hồi bằng bản sao riêng. Không reset, stash hoặc ghi đè thay đổi của người khác. Giữ nguyên ràng buộc riêng trong CLAUDE hoặc chuyển đầy đủ sang AGENTS trước khi dùng cầu nối ba dòng. Nếu giới hạn xung đột, giữ quy tắc quan trọng và báo phần cần xử lý.
+- Phân biệt chính sách được ký duyệt với hành vi đang chạy. Khi hai nguồn lệch nhau, giữ nguyên quy định đã ký, mô tả hành vi quan sát được trong As-Built, trỏ qua lại nếu được phép và ghi điểm chờ xác nhận. Không tự sửa luật nghiệp vụ.
+- V1 bổ sung trạng thái, phân biệt As-Built/RFC và kịch bản nghiệm thu còn thiếu. V2 giữ lại RFC, liên kết và lịch sử. Tách phần phân tích khỏi mô tả hành vi. Nâng marker khi cấu trúc đã sẵn sàng, kiểm tra lại sau khi đổi. Gặp phiên bản mới hơn hoặc định dạng lạ thì báo thay vì hạ phiên bản.
+- Lite lên Standard/Full chuyển từng chủ đề vào RFC riêng, giữ trạng thái, lý do và đường dẫn từ spec. Thay phần chủ đề đã chuyển bằng liên kết đến RFC mới để tránh hai nguồn và đếm trùng. Standard lên Full bổ sung ADR, ranh giới và phục hồi. Không xóa bản cũ tự động. Với dự án có cấu trúc khác, dùng bản đồ và liên kết về nguồn hiện hữu, tránh tạo hai bản mô tả.
+- Dự án Greenfield phân biệt điều đã thống nhất, thiết kế chưa triển khai và hành vi đã chạy. Chỉ dựng kiểm tra phù hợp stack đã chọn. Không tạo backend hoặc test giả để lấy PASS.
 
----
+## Vận hành và RFC
 
-### Bổ sung riêng cho `Tier: Full`
-- **Script `check-arch`** (viết bằng runtime sẵn có của dự án: `.mjs` hoặc `.py`): kiểm tra ranh giới import giữa các module và chặn thư viện bị cấm trong `docs/architecture.md` / `adr/`.
-- **CI Workflow** (GitHub Actions / GitLab CI / tương ứng theo repo hiện tại): gọi duy nhất lệnh `verify` trên mỗi PR/push.
-- **Contract / Smoke tests** cho luồng sống còn (áp dụng khi ở `Greenfield` hoặc khi người dùng yêu cầu).
+Lưu theo chủ đề khi xuất hiện quyết định, lý do loại phương án, câu hỏi hoặc rủi ro mới có giá trị cho dự án. Ba lượt chỉ là dịp xem lại. Tra cứu, nhắc lại và việc của dự án khác không tự sinh RFC. Không lưu nguyên văn chat. Phân biệt người dùng chốt với gợi ý của AI. Đối chiếu trạng thái hiện tại trước khi cập nhật để tránh ghi đè hoặc hồi sinh đề xuất cũ.
 
----
+Mặc định EXPLORING. READY_TO_BUILD cần xác nhận phạm vi, tiêu chí và xử lý các câu hỏi chặn. REJECTED giữ lý do. SUPERSEDED trỏ đến thay thế. Sau khi thực hiện, cập nhật đúng As-Built, ADR nếu cần và kiểm chứng rồi chuyển IMPLEMENTED. Quyết định cũ chỉ được dùng theo đúng trạng thái. Không tự ý dọn tệp.
 
-## 2. Quy tắc Cầu nối Mỏng (Shim) & `Monorepo`
-- **`CLAUDE.md`:** luôn tạo/hợp nhất đúng 3 dòng từ `resources/CLAUDE.md.tmpl` (không sao chép nội dung từ `AGENTS.md`).
-- **Shim IDE khác:** chỉ tạo `.cursor/rules/ai-portable.mdc`, `.github/copilot-instructions.md` hoặc `.windsurfrules` nếu repo đã sử dụng công cụ tương ứng (nội dung chỉ dẫn đọc & tuân thủ `AGENTS.md`, không nhân bản quy tắc).
-- **`Monorepo`:** ngoài `AGENTS.md` gốc (≤ 150 dòng), tạo `AGENTS.md` con (≤ 80 dòng) trong từng sub-project chỉ chứa stack, thư mục, quy tắc đặc thù và lệnh test/verify riêng của sub-project đó.
+## Kiểm tra và phát hiện thay đổi
 
----
-
-## 3. Cổng Kiểm chứng `verify` Đa Hệ Điều Hành (`OS-Agnostic`)
-- Hợp nhất vào **1 lệnh duy nhất** theo stack:
-  - Node/JS/TS: `"verify": "node scripts/check-docs.mjs && ..."` trong `package.json` (dùng chuỗi lệnh đa nền tảng hoặc script điều phối `.mjs` gọi tuần tự các bước kiểm tra).
-  - Python: `python scripts/check-docs.py` kết hợp vào `Makefile`/`justfile`/script `scripts/verify.py`.
-  - Stack khác (Go/Rust/.NET/Java): gọi `check-docs.mjs` hoặc `check-docs.py` tùy runtime có sẵn trong CI và local.
-- Không dùng cú pháp đặc thù bash (`&&` trong file `.sh` chỉ chạy Unix) hay PowerShell (`.ps1` chỉ chạy Windows) làm cổng kiểm tra duy nhất.
-- `check-docs` bắt buộc kiểm tra đủ 4 hạng mục:
-  1. `0` broken relative Markdown links trên toàn bộ tài liệu active (bao gồm cả `docs/rfc/`).
-  2. `AGENTS.md ≤ 150` dòng (`AGENTS.md` con ≤ 80 dòng) và `STATE.md ≤ 60` dòng.
-  3. Không phát hiện chuỗi secret hiển nhiên trong tài liệu, `docs/rfc/` và `.env.example`.
-  4. Với `Standard`/`Full`: mọi file `.md` trong `docs/rfc/` (trừ `_template.md` và `README.md`) đều khai báo đúng 1 `Status:` hợp lệ trong 5 dòng đầu, và in **cảnh báo (warning, không làm fail build)** nếu còn file ở trạng thái `IMPLEMENTED`.
+- Sao chép [Node](../scripts/check-docs.mjs) hoặc [Python](../scripts/check-docs.py) vào scripts của dự án tùy runtime. Khi trùng tên, giữ kiểm tra riêng, dùng tên khác cho bản chung rồi nối hai lệnh và thử trường hợp vi phạm quy tắc cũ. Dùng đúng tên thực trong hướng dẫn. Với checker v2 cũ chạy song song, số RFC có thể khác vì bản cũ bỏ qua mục RFC trong Lite. Dùng bản 2.1 để liệt kê. Đọc tệp UTF-8 tường minh trên Windows PowerShell. Nếu repo có phạm vi tài liệu đặc thù, đánh giá chênh lệch, bảo toàn phạm vi được yêu cầu và thêm test. Xem [giao diện checker](../README.md#check-docs).
+- Một lệnh verify bằng runtime sẵn có, thí dụ `npm run verify` hay `python scripts/verify.py`. Giữ lint, test, build, truyền mã lỗi. Full bổ sung kiểm tra import cấm và CI theo nền tảng dự án nếu được phép. Tránh phụ thuộc shell riêng hệ điều hành. Không buộc cài runtime mới chỉ để áp dụng skill.
+- Đối chiếu module đổi với đặc tả và test. Có thể dùng [review-changes.py](../scripts/review-changes.py) từ skill khi có Python và Git, hoặc đối chiếu thủ công. Chỉ cập nhật phần thực sự lệch. Với thay đổi nghiệp vụ trong phạm vi được phép, ưu tiên chuyển ca biên còn thiếu thành regression test thực thi. Không coi việc hai tệp cùng thay đổi là bằng chứng khớp.

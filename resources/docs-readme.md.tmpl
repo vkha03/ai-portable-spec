@@ -1,39 +1,32 @@
-# Bản đồ Tài liệu (`docs/README.md`)
+# <Tên dự án> — Bản đồ tài liệu
 
-Tài liệu của dự án được tách rạch ròi thành **2 vùng**:
-- **Vùng A — `As-Built`:** Phản ánh 100% sự thật đang chạy trong mã nguồn, DB và hạ tầng.
-- **Vùng B — Tiền-Triển-Khai (`docs/rfc/`):** Chứa phân tích tính năng, so sánh phương án và quyết định đã bác bỏ khi chưa triển khai.
+Đầu phiên, đọc [AGENTS.md](../AGENTS.md) và [STATE.md](../STATE.md). Mở tài liệu theo miền đang làm. Mỗi quy tắc có một nguồn gốc, các nơi khác dẫn tới nguồn đó.
 
----
+## As-Built
 
-## Vùng A — `As-Built` (Đọc theo nhu cầu `On-Demand`)
+<!-- Thay các ô gợi ý bằng liên kết tương đối đến tệp thật của repo. Giữ cấu trúc sẵn có. Gộp các miền chung nguồn, bỏ dòng không áp dụng. -->
 
-### Lớp 1 — Độc lập Nền tảng (*What & Rules*)
-| Miền | File nguồn sự thật | Khi nào cần mở |
-| :--- | :--- | :--- |
-| 1. Nghiệp vụ & Luật cốt lõi | [product-spec.md](./product-spec.md) | Sửa luồng nghiệp vụ, công thức, state machine, validation, edge cases |
-| 2. Giao diện & Trải nghiệm | [ui-ux.md](./ui-ux.md) *(bỏ dòng này nếu không có UI)* | Sửa layout, design tokens, component chuẩn, responsive, tương tác |
-| 3. Bảo mật & Nghiệm thu | [security-and-acceptance.md](./security-and-acceptance.md) | Đụng auth/phân quyền/mã hóa, hoặc cần viết/kiểm chứng kịch bản cốt lõi |
+| Khi cần tìm | Nguồn hiện hành |
+| --- | --- |
+| Người dùng, luồng chính, quy tắc, công thức và lỗi biên | <Đặc tả nghiệp vụ> |
+| Bố cục, trạng thái tương tác và khả năng tiếp cận | <Đặc tả giao diện nếu có> |
+| Phân quyền, bảo mật, kịch bản và kết quả nghiệm thu | <Quy tắc an toàn và nghiệm thu> |
+| Thành phần, ranh giới, quyết định kiến trúc và lỗi cần tránh | <Kiến trúc và ADR liên quan> |
+| Dữ liệu, hợp đồng, hằng số, định dạng và tương thích | <Đặc tả dữ liệu và giao tiếp> |
+| Runtime, cấu hình, cài đặt, sao lưu, phục hồi và triển khai | <Hướng dẫn vận hành> |
 
-### Lớp 2 — Gắn Nền tảng & Vận hành (*How & Ops*)
-| Miền | File nguồn sự thật | Khi nào cần mở |
-| :--- | :--- | :--- |
-| 4. Kiến trúc, Anti-Patterns & ADR | [architecture.md](./architecture.md) · [anti-patterns.md](./anti-patterns.md) · [adr/](./adr/) | Thêm module, đổi dependency, kiểm tra bẫy cũ hoặc quyết định kiến trúc |
-| 5. Dữ liệu, API & Hằng số bất biến | [data-and-contracts.md](./data-and-contracts.md) | Đổi schema DB, API/CLI/Event, định dạng mã hóa/backup tương thích cũ |
-| 6. Vận hành & Rebuild từ số 0 | [runbook.md](./runbook.md) | Cài local, triển khai, phục hồi backup, kiểm kê tài sản nhị phân |
+## RFC
 
----
+Dùng [mẫu RFC](./rfc/_template.md) cho từng chủ đề mới của dự án. Trước khi tạo, tìm và gộp phần mới vào RFC cùng chủ đề nếu có. Mỗi tệp có đúng một dòng `Status` trong 5 dòng đầu.
 
-## Vùng B — Tiền-Triển-Khai (`docs/rfc/`)
-- Mẫu chuẩn duy nhất: [rfc/_template.md](./rfc/_template.md).
-- Trạng thái hợp lệ (`Status:` đặt trong 5 dòng đầu): `EXPLORING` · `READY_TO_BUILD` · `IMPLEMENTED` · `REJECTED` · `SUPERSEDED`.
-- Khi một RFC được triển khai xong: thăng cấp đặc tả chính thức vào Vùng A (`As-Built`) + `adr/` (nếu cần), sau đó đổi trạng thái RFC sang `IMPLEMENTED`.
+- `EXPLORING` ghi đề xuất, giả định và câu hỏi mở, tách khỏi quyết định đã xác nhận.
+- `READY_TO_BUILD` dùng khi người dùng đã chốt phạm vi, tiêu chí nghiệm thu và các điểm chặn.
+- `REJECTED` lưu lý do bác bỏ. `SUPERSEDED` cần liên kết Markdown tương đối đến RFC thay thế.
+- `IMPLEMENTED` dùng sau khi triển khai, kiểm chứng, cập nhật As-Built và ADR nếu cần. Dẫn tới nguồn hiện hành để tránh sao chép đặc tả.
 
----
+## Dựng lại từ đầu
 
-## Lối vào Dựng lại Từ Số 0 (`Rebuild-from-Zero Order`)
-Khi mất toàn bộ mã nguồn và `tests/`, đọc tuần tự theo đúng thứ tự sau trước khi viết dòng code đầu tiên:
-1. [../AGENTS.md](../AGENTS.md) và [../STATE.md](../STATE.md)
-2. [product-spec.md](./product-spec.md) → [ui-ux.md](./ui-ux.md) *(nếu có)* → [security-and-acceptance.md](./security-and-acceptance.md)
-3. [architecture.md](./architecture.md) → [anti-patterns.md](./anti-patterns.md) → toàn bộ [adr/](./adr/)
-4. [data-and-contracts.md](./data-and-contracts.md) → [runbook.md](./runbook.md) → `../.env.example`
+1. Xác định mốc cần khôi phục từ quy ước, trạng thái và [lịch sử thay đổi](../CHANGELOG.md).
+2. Đọc nghiệp vụ, giao diện nếu có, bảo mật và kịch bản nghiệm thu để xác định hành vi cần tái tạo.
+3. Đối chiếu kiến trúc, ADR, dữ liệu và hợp đồng. Dựng môi trường theo hướng dẫn vận hành và `../.env.example`. Kiểm kê tài sản, bản sao lưu và quyền truy cập ngoài Git.
+4. Chạy kiểm chứng và đối chiếu các kịch bản. Ghi rõ phần còn thiếu bằng chứng. Để RFC chưa triển khai ngoài phạm vi hiện trạng.
