@@ -1,0 +1,104 @@
+# Cách hoạt động và phục hồi kho skill
+
+Kho có một sản phẩm là skill `ai-portable-repo`. Người duy trì sửa quy trình, mẫu và công cụ kiểm tra.
+Người sử dụng chọn thao tác trong [SKILL.md](../SKILL.md) trên một workspace trong phạm vi được phép. Agent đọc và hợp nhất tài liệu.
+Các CLI kiểm tra đầu vào cục bộ. Chúng không tự cài skill, sửa dự án hay xác nhận sản phẩm tương đương.
+
+## Thành phần
+
+| Thành phần | Đầu vào và kết quả |
+| --- | --- |
+| [SKILL.md](../SKILL.md) và [blueprint](../references/rebuild-blueprint.md) | Ý định, trạng thái và rủi ro của kho quyết định thao tác, tier và phạm vi được ghi. [Hướng dẫn kiểm toán](../references/blind-rebuild-audit.md) xác định bằng chứng cần báo. |
+| [resources](../resources/) | Mẫu tĩnh dùng khi Apply. Chọn mẫu AGENTS theo profile chính và tier, đặt đường dẫn theo blueprint, điền dữ kiện của kho đích, giữ ô hướng dẫn trong mẫu RFC. |
+| [Python](../scripts/check-docs.py) và [Node](../scripts/check-docs.mjs) | Hai cách thực hiện cùng hợp đồng [check-docs](../README.md#check-docs). Mỗi tệp dùng riêng được, không gọi checker kia hoặc Git. |
+| [review-changes.py](../scripts/review-changes.py) | Chạy Git cục bộ, so tập đường dẫn thay đổi với từng ánh xạ As-Built. [Cách gọi và mã cảnh báo](../README.md#rà-soát-khi-mã-thay-đổi). |
+| [tests/run.py](../tests/run.py) | Dùng unittest tìm `verify.py` và `test_*.py`. Tổng hợp kết quả, trả 0 khi thành công, 1 nếu suite báo lỗi hoặc thất bại. Ca bị bỏ qua được báo riêng. |
+
+Bản 3.0.0 của chính kho này dùng profile software. Mức Standard phù hợp vì cần giữ ổn định ba chế độ làm việc,
+hai bản checker và hợp đồng rà soát Git. Không có giao diện đồ họa, dịch vụ mạng, cơ sở dữ liệu,
+tài khoản ứng dụng, dữ liệu production hay quy trình migration trong gói này.
+
+## Hợp đồng và biên tin cậy
+
+### Kiểm tài liệu
+
+1. Trong kiểm tra cấu trúc hoặc liệt kê, chọn root theo `--root` hoặc thư mục hiện hành. Duyệt cây thực, gồm cả tệp chưa commit.
+   Đọc Markdown và `.env.example` dạng UTF-8, chấp nhận BOM và CRLF. Tệp `.tmpl` được thử sau khi dựng kho mẫu.
+   Bỏ qua liên kết tượng trưng khi duyệt, `docs/archive` và các thư mục trong `IGNORED_DIRS` của hai checker.
+   Danh sách bỏ qua độc lập với `.gitignore`.
+2. Ở chế độ đầy đủ, kiểm tên và từng dòng thô theo mẫu bí mật, kể cả ví dụ mã. Với Markdown, giữ số dòng khi ẩn
+   khối mã, chú thích HTML và mã nội tuyến để đọc link và trạng thái. Mẫu phát hiện có giới hạn.
+   Không đưa giá trị lỗi, đích link hay payload vào chẩn đoán. Tên bị đánh dấu nguy hiểm hiện thành `[redacted]`.
+3. Kiểm đường dẫn cục bộ tương đối từ thư mục chứa tài liệu, hoặc từ gốc nếu bắt đầu bằng `/`.
+   Bỏ query và fragment trước khi giải mã phần trăm. Đích phải tồn tại, không vượt gốc hoặc đi qua symlink hay junction.
+   Checker không xác thực anchor và URL ngoài. Khi đổi tiêu đề cần kiểm tra thủ công các liên kết tới mục đó.
+4. Marker trên dòng đầu AGENTS gốc chọn cấu trúc theo [blueprint](../references/rebuild-blueprint.md).
+   V2 cảnh báo và vẫn kiểm nội dung, không áp bộ tệp bổ sung của v2.1. Giới hạn dòng chỉ lỗi khi vượt trần.
+   Cầu nối CLAUDE được kiểm riêng trong bộ test của kho này.
+   V3.0 xét profile đầu tiên. Software giữ yêu cầu cấu trúc v2.1. Với profile chính khác, STATE tùy chọn nhưng nếu có vẫn phải hợp lệ. Thiếu link nguồn tới tệp có dung lượng lớn hơn 0 byte khác AGENTS trong phần văn bản thì báo `WORKSPACE_SOURCE`. Chỉ tính link nội tuyến đóng đủ trên cùng dòng hoặc tham chiếu đơn giản có cả nơi dùng lẫn định nghĩa. Loại ví dụ trong khối mã, dòng thụt như mã, liên kết về cùng tệp và nguồn Markdown trống hoặc chỉ có khoảng trắng đã gặp trong lần quét. Dùng nhận dạng tệp của hệ điều hành để đối chiếu. Với nguồn khác, kể cả tài liệu trong vùng bỏ qua, chỉ đối chiếu loại tệp, đường dẫn và dung lượng, không đọc thêm nội dung. Phép thử không xác nhận ý nghĩa, hiệu lực hay mọi cú pháp CommonMark.
+   Ở v3.0, kiểm đầy đủ báo `TEMPLATE_FIELD` theo dòng trong AGENTS, STATE, CLAUDE ở gốc, `docs/spec.md`, `docs/README.md` và RFC thực. Hai checker mang danh sách ô mẫu nguyên văn để dùng riêng lẻ. Khi sửa mẫu, đồng bộ danh sách và chạy `test_all_active_prompts_detected`. Bỏ qua mẫu RFC, chú thích và ví dụ mã, ngoại trừ ô lệnh verify viết giữa dấu nháy ngược như mẫu. Không phát hiện mọi cách diễn đạt lại, trường bị bỏ hẳn hoặc dữ kiện điền sai. Cách liệt kê RFC và đánh giá rủi ro độc lập với phép kiểm này.
+5. Tìm RFC dưới `docs/rfc/` ở cả gói con, bỏ qua `README.md` và `_template.md`. Trong `docs/spec.md`, mỗi tiêu đề
+   cấp ba thuộc mục RFC bắt đầu một chủ đề, tính cả dòng tiêu đề vào năm dòng đầu.
+   Trạng thái đọc không phân biệt hoa thường, xuất chữ hoa. Thiếu, trùng, sai hoặc đặt muộn đều lỗi `RFC_STATUS`.
+   Khi dùng `--open-rfcs`, chỉ xét tệp RFC và spec, in vị trí cùng trạng thái mở. Đầu ra rỗng chỉ có ý nghĩa khi mã thoát là 0.
+
+### Đối chiếu mức bảo vệ
+
+[--assess](../README.md#đánh-giá-lại-mức-yêu-cầu) là nhánh kiểm tra độc lập, đọc tối đa 256 byte đến hết dòng đầu AGENTS, không duyệt cây hay sửa marker. Đầu vào là tín hiệu do người dùng hoặc agent xác nhận. Lấy mức cao nhất đã biết, ưu tiên yêu cầu nâng cấp, sau đó xét thiếu bằng chứng. Chỉ hành động KEEP trả 0. Không có cơ chế chạy nền.
+Nếu không có checker, đối chiếu trực tiếp [tiêu chí và thời điểm rà](../references/rebuild-blueprint.md#đánh-giá-lại). Phần quyền thực, nội dung nguồn, kết quả học tập và phục hồi luôn cần chứng cứ riêng.
+
+### Rà soát theo Git
+
+Chạy từ gốc working tree hoặc truyền đường dẫn đến đó qua `--root`. Nếu không chỉ định `--base`, dùng commit gần nhất
+thay đổi STATE ở gốc, dự phòng bằng HEAD. Với kho chưa có commit, dùng index ban đầu, thay đổi chưa stage và tệp mới.
+Tập đường dẫn là hợp của diff đã stage so với mốc, diff chưa stage và tệp chưa theo dõi chưa bị bỏ qua.
+Git chạy với `--no-renames` nên khi đổi tên tệp cần xét cả đường dẫn cũ lẫn mới.
+
+Mỗi `--scope` ghép một tệp hoặc cây con với một tệp Markdown tương đối. Không dùng đường dẫn lên thư mục cha,
+RFC, kho lưu trữ hoặc AGENTS, STATE, CLAUDE, CHANGELOG làm tài liệu đích. Khi nguồn đổi, xét lần lượt
+đích thiếu hoặc ngoài kho, đích chưa đổi, rồi cả hai cùng đổi. Phần còn lại ngoài `.md`, `.mdx`, `.rst`
+có thể phát cảnh báo chưa ánh xạ. Cảnh báo vẫn trả 0. Không có Git thì đọc diff được cung cấp hoặc so trực tiếp
+với tài liệu, ghi nhận phần lịch sử còn thiếu. Không khởi tạo Git trong kho người dùng chỉ để chạy lệnh.
+
+## Nghiệm thu
+
+Mỗi dòng ghi điều kiện ban đầu, thao tác và kết quả quan sát được. Các ca thủ công cần người đánh giá phạm vi và nội dung.
+
+| Điều kiện | Thao tác | Kết quả mong đợi | Bằng chứng hoặc cách thử |
+| --- | --- | --- | --- |
+| Kho có sửa dở | Yêu cầu Audit hoặc Plan | Chỉ báo phát hiện hoặc kế hoạch. Không đổi tệp, index hay tạo RFC. | Thủ công, so danh sách tệp và hash trước, sau trên bản sao. |
+| Kho đã chuẩn hóa | Apply lần nữa khi không có đầu vào mới | Giữ nguyên nội dung, ngày và changelog. Giữ checker riêng nếu có. | Thủ công, đối chiếu diff và hash, kể cả tệp mới. |
+| Mẫu thật còn chỗ trống hoặc nguồn chỉ là liên kết thiếu dấu đóng | Chạy cả hai checker trên v3.0 | Mã 1 với `TEMPLATE_FIELD` hoặc `WORKSPACE_SOURCE`. Ví dụ hợp lệ trong khối mã và mẫu RFC được giữ. | [ReleaseTest](../tests/test_release.py) và [WorkspaceTest](../tests/test_workspace.py) |
+| Mẫu Lite, Standard, Full | Dựng từng kho rồi chạy hai checker | Đều đạt, không liệt kê mẫu. Sao mẫu RFC thành chủ đề thật sẽ liệt kê dòng 2. | [test_templates_with_both_runtimes](../tests/test_release.py) |
+| AGENTS gốc, AGENTS con, STATE | Thử lần lượt dưới, đúng và trên 150, 80, 60 dòng | Đến trần vẫn đạt. Dòng thừa đầu tiên báo `LINE_LIMIT`, mã 1. | [test_exact_header_and_limits](../tests/verify.py) kiểm trần và vượt trần. |
+| RFC chỉ có một trạng thái hợp lệ | Đặt dòng 4, 5, 6, rồi thử khai báo trùng | Hai vị trí đầu hợp lệ. Dòng 6 hoặc trùng trả 1 cả khi liệt kê. | [test_open_and_closed_rfcs, test_rfc_status_required_in_first_five_lines](../tests/verify.py) và thử biên trên bản sao. |
+| Tệp sai UTF-8, tên nhạy cảm giả lập hoặc link thoát gốc | Kiểm đầy đủ | Mã 1, chỉ ra lỗi an toàn, không lộ dữ liệu thử. | [test_bad_encoding, test_diagnostics_omit_payloads, test_outside_root](../tests/verify.py) |
+| Kho tạm có Git, tệp nguồn đổi | So với mốc STATE rồi HEAD, đổi hoặc bỏ đích ánh xạ | Cảnh báo theo mốc và số thứ tự, không in tên nguồn. Mốc sai hoặc ngoài working tree trả 2. | [ReviewTest](../tests/test_review.py) |
+| Không có Git, có học liệu hoặc hồ sơ gốc | Dùng link tới nguồn, sau đó thử link tự trỏ hoặc thoát root | Nguồn hợp lệ không cần khung phần mềm. Nguồn sai bị từ chối. | [WorkspaceTest](../tests/test_workspace.py) |
+| Kho Lite có ví dụ về thanh toán | Đối chiếu `low,volume`, `unknown` và `money` khi điều kiện thay đổi | Lần lượt KEEP, REVIEW, UPGRADE. Không ghi lại nguồn hay tự xác nhận bằng chứng. | [WorkspaceTest](../tests/test_workspace.py) |
+| Bản phân phối và tài liệu gốc | Chạy lệnh kiểm chứng chung | Khớp phiên bản, kiểm link bản phân phối, hai checker trả 0 trên kho thực, cầu nối nhắc cả hai tệp đầu phiên. | [ReleaseTest](../tests/test_release.py) và [HandoffTest](../tests/test_handoff.py) |
+
+## Vận hành và phục hồi
+
+1. Chọn mốc từ [STATE](../STATE.md), [CHANGELOG](../CHANGELOG.md) và lịch sử Git nếu còn.
+   Khi chỉ mất ngữ cảnh, theo [AGENTS](../AGENTS.md) và kiểm cả thay đổi chưa commit trước khi tiếp tục.
+2. Khi mất thư mục làm việc, lấy bản sao tin cậy cùng phiên bản vào thư mục riêng. Giữ cả tệp ẩn, tài liệu gốc,
+   `docs/`, `references/`, `resources/`, `scripts/`, `tests/` và `.github/workflows/verify.yml`.
+   Đối chiếu danh mục và hash với nguồn độc lập nếu có. Bản cài của agent có thể đã khác checkout.
+   Tệp chưa commit cần bản sao riêng. Quyền Git hosting, cấu hình client và bản sao ngoài máy do người vận hành quản lý.
+3. Chuẩn bị Python 3.10+, Node 20+ và Git trong PATH, với quyền tạo và dọn kho thử trong thư mục tạm.
+   Không có bước cài thư viện, lockfile, build, seed hay secret ứng dụng. Xem [.env.example](../.env.example).
+   Nếu lỗi quyền ở thư mục tạm, kiểm tra quyền môi trường chạy. Phân biệt ca symlink bị bỏ qua trên Windows với ca junction.
+4. Từ gốc đã tin cậy, chạy các lệnh bên dưới. Đọc cả cảnh báo và danh sách ca bỏ qua. Xem [kết quả thử 3.0](./workspace-v3.md#kết-quả-tại-máy).
+   [CI](../.github/workflows/verify.yml) gọi lệnh cuối trên Ubuntu, Windows và macOS. Đối chiếu kết quả CI riêng.
+5. Nếu cần dùng bản đã phục hồi, làm theo [cách cài](../README.md#cài-và-nâng-cấp) và thử Audit trên kho mẫu ở phiên mới.
+   Khi chỉ còn tài liệu, giữ riêng ca gốc và thực hiện [diễn tập độc lập](../references/blind-rebuild-audit.md).
+   Không suy ra khả năng phục hồi hay phát hiện skill trong client từ kết quả unittest.
+
+```sh
+python scripts/check-docs.py --root . --open-rfcs
+python scripts/check-docs.py --root . --assess multi-flow
+python scripts/check-docs.py --root .
+node scripts/check-docs.mjs --root .
+python tests/run.py
+```

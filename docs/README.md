@@ -1,0 +1,33 @@
+# ai-portable-spec · Bản đồ tài liệu
+
+Để tiếp tục phát triển skill, đọc [AGENTS](../AGENTS.md) và [STATE](../STATE.md) trước.
+Để dùng skill cho kho khác, bắt đầu từ [hướng dẫn sử dụng](../README.md) và [SKILL](../SKILL.md).
+
+## As-Built
+
+| Việc cần làm | Nguồn cần mở |
+| --- | --- |
+| Phân biệt Audit, Plan, Apply và quyền ghi | [Quy trình của agent](../SKILL.md) |
+| Chọn profile, mức bảo vệ và cách nâng cấp | [Blueprint](../references/rebuild-blueprint.md) và [bộ mẫu](../resources/) |
+| Đổi hoặc kiểm tra hợp đồng CLI | [Check-docs](../README.md#check-docs), [rà soát Git](../README.md#rà-soát-khi-mã-thay-đổi) và [hành vi biên](./as-built.md#hợp-đồng-và-biên-tin-cậy) |
+| Kiểm tra mức cần thiết sau thay đổi | [Tín hiệu và kết quả CLI](../README.md#đánh-giá-lại-mức-yêu-cầu) và [quy tắc xử lý](../references/rebuild-blueprint.md#đánh-giá-lại) |
+| Xem phạm vi nâng cấp 3.0 và kết quả thử | [Kiểm định ứng viên](./release-validation.md) và [kế hoạch ban đầu](./workspace-v3.md) |
+| Hiểu thành phần và chiều phụ thuộc | [Kiến trúc kho skill](./as-built.md#thành-phần) |
+| Đối chiếu yêu cầu với kiểm thử | [Ca nghiệm thu](./as-built.md#nghiệm-thu) và [mức bằng chứng](../references/blind-rebuild-audit.md) |
+| Dựng lại môi trường và kiểm tra gói | [Vận hành và phục hồi](./as-built.md#vận-hành-và-phục-hồi), [cấu hình](../.env.example), [CI](../.github/workflows/verify.yml) và [lịch sử phiên bản](../CHANGELOG.md) |
+
+## RFC của kho skill
+
+Tìm chủ đề trong thư mục `docs/rfc/`, kể cả bản nháp chưa commit. Dùng [mẫu của kho](./rfc/_template.md)
+cho chủ đề mới. Đặt duy nhất một dòng `Status` trong năm dòng đầu. Quy tắc ghi nằm trong [AGENTS](../AGENTS.md#lưu-thảo-luận).
+Mẫu phát hành cho dự án khác nằm ở [resources](../resources/rfc-template.md).
+
+| Trạng thái | Khi sử dụng |
+| --- | --- |
+| `EXPLORING` | Đang xem xét, phân biệt đề xuất, giả định và điều đã chốt. |
+| `READY_TO_BUILD` | Người dùng xác nhận phạm vi, tiêu chí và cách xử lý các điểm chặn. |
+| `REJECTED` | Giữ lý do bác bỏ. |
+| `SUPERSEDED` | Gắn liên kết Markdown tương đối tới RFC thay thế. |
+| `IMPLEMENTED` | Đã triển khai và kiểm chứng. Dẫn đến As-Built cùng bằng chứng, thêm ADR khi cần. |
+
+RFC mở chỉ mô tả phương án đang xem xét hoặc chờ triển khai. Khi phục hồi, đối chiếu hành vi với mốc đã chọn.
