@@ -33,13 +33,13 @@ Chọn **một** profile chính theo việc cần tiếp tục. Các profile sau
 
 Cài một bản duy nhất vào thư mục kỹ năng mà agent nhận diện, với tên thư mục `ai-portable-repo`. Với Codex có thể đặt bản sao của kho này dưới `~/.agents/skills/ai-portable-repo`. Nếu đã có bản cũ, kiểm tra thay đổi cục bộ, sao lưu và hợp nhất từ bản đã kiểm chứng. Giữ nguyên cấu hình và các tệp riêng. Tránh cài trùng ở `~/.codex/skills`.
 
-Muốn dùng đúng bản cục bộ 3.0.0, sao chép bản đã kiểm tra vào thư mục skill riêng còn trống. Nhánh từ xa có thể khác bản cục bộ. Khi cài từ GitHub, kiểm tra phiên bản đã công bố trước khi chạy. Lệnh sau lấy nhánh mặc định vào thư mục chưa tồn tại.
+Tải `ai-portable-repo-v3.0.0.zip` và `SHA256SUMS` từ [bản phát hành v3.0.0](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.0.0). Đối chiếu SHA-256 rồi giải nén thư mục `ai-portable-repo` vào thư mục skill còn trống. Nếu muốn cài bằng Git, dùng lệnh sau để lấy đúng tag.
 
 ```sh
-git clone https://github.com/vkha03/ai-portable-spec.git ~/.agents/skills/ai-portable-repo
+git clone --branch v3.0.0 https://github.com/vkha03/ai-portable-spec.git ~/.agents/skills/ai-portable-repo
 ```
 
-Với PowerShell dùng `git clone https://github.com/vkha03/ai-portable-spec.git "$env:USERPROFILE\.agents\skills\ai-portable-repo"`. Kiểm tra `metadata.version` trong SKILL.md và thử gọi skill ở lượt kế tiếp. Nếu ứng dụng giữ danh sách cũ, mở phiên mới. Cài skill không tự sửa các dự án đã chuẩn hóa. Muốn áp dụng thay đổi cho dự án cũ, chạy Audit rồi Apply trên chính dự án đó.
+Với PowerShell dùng `git clone --branch v3.0.0 https://github.com/vkha03/ai-portable-spec.git "$env:USERPROFILE\.agents\skills\ai-portable-repo"`. Kiểm tra `metadata.version` trong SKILL.md và thử gọi skill ở lượt kế tiếp. Nếu ứng dụng giữ danh sách cũ, mở phiên mới. Cài skill không tự sửa workspace cũ. Để nâng cấp, dùng Audit rồi Apply tại từng workspace.
 
 ## Check-docs
 
