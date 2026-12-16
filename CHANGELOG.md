@@ -1,5 +1,11 @@
 # Lịch sử thay đổi
 
+## 3.1.1 · 2026-12-16
+
+- Viết lại README với lệnh dùng nhanh, cách cài và nâng cấp, ví dụ cho năm loại workspace và cách thử tiếp nhận khi mất chat.
+- Làm rõ thứ tự kiểm quyền, cách tìm nguồn ngoài mục lục và cách đối chiếu bản cài với gói phát hành của kho skill.
+- Bổ sung ví dụ đọc mã thoát và kiểm đường dẫn. Giữ nguyên CLI, mẫu cho workspace đích và marker `v3.0`.
+
 ## 3.1.0 · 2026-12-16
 
 - Phân biệt quyền theo vai trò khi nâng cấp, giữ phần chưa được gỡ và bỏ mặc định cũ khi đủ căn cứ. Gộp hướng dẫn tại nguồn và rút gọn các mẫu.

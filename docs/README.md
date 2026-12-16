@@ -11,10 +11,13 @@
 | Chọn profile, mức bảo vệ và cách nâng cấp | [Blueprint](../references/rebuild-blueprint.md) và [bộ mẫu](../resources/) |
 | Đổi hoặc kiểm tra hợp đồng CLI | [Check-docs](../README.md#check-docs), [đối chiếu dòng](../README.md#đối-chiếu-dòng-quan-trọng), [rà soát Git](../README.md#rà-soát-khi-mã-thay-đổi) và [hành vi biên](./as-built.md#hợp-đồng-và-biên-tin-cậy) |
 | Kiểm tra mức cần thiết sau thay đổi | [Tín hiệu và kết quả CLI](../README.md#đánh-giá-lại-mức-yêu-cầu) và [quy tắc xử lý](../references/rebuild-blueprint.md#đánh-giá-lại) |
-| Xem phạm vi nâng cấp 3.0 và kết quả thử | [Kiểm định ứng viên](./release-validation.md) và [kế hoạch ban đầu](./workspace-v3.md) |
+| Tiếp tục khi mất chat hoặc kiểm tra bản đang cài | [Mốc phát hành 3.1.1](./as-built.md#mốc-phát-hành-311), [cách tiếp nối](./as-built.md#tiếp-nối-công-việc-từ-bản-31) và [cài đặt](../README.md#cài-và-nâng-cấp) |
+| Truy nguyên quyết định nâng cấp 3.0 | [RFC đã triển khai](./rfc/non-software-workspaces.md), [kiểm định 3.0.0](./release-validation.md) và [kế hoạch ban đầu](./workspace-v3.md) |
 | Hiểu thành phần và chiều phụ thuộc | [Kiến trúc kho skill](./as-built.md#thành-phần) |
 | Đối chiếu yêu cầu với kiểm thử | [Ca nghiệm thu](./as-built.md#nghiệm-thu) và [mức bằng chứng](../references/blind-rebuild-audit.md) |
 | Dựng lại môi trường và kiểm tra gói | [Vận hành và phục hồi](./as-built.md#vận-hành-và-phục-hồi), [cấu hình](../.env.example), [CI](../.github/workflows/verify.yml) và [lịch sử phiên bản](../CHANGELOG.md) |
+
+Khi sửa quy trình, người duy trì đối chiếu [SKILL](../SKILL.md) với [mẫu](../resources/) và [ca thử bản phân phối](../tests/test_release.py). Sửa CLI thì đối chiếu hợp đồng trong README, [As-Built](./as-built.md#nghiệm-thu) và test tương ứng. Ghi kết quả tại nguồn của việc đó. Bản đồ chỉ dẫn đường, không giới hạn nơi tra cứu.
 
 ## RFC của kho skill
 

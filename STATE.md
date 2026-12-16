@@ -1,6 +1,6 @@
 # ai-portable-spec · Bàn giao
 
-- 16/12/2026 · [Phiên bản 3.1.0](./CHANGELOG.md) giữ tên `ai-portable-repo` và marker workspace v3.0. Dùng chat còn hiệu lực cùng tài liệu tại nguồn và kiểm khả năng tiếp nối theo từng việc.
-- Software Standard phù hợp với nhiều luồng và hợp đồng CLI. Xem [mức bảo vệ](./docs/as-built.md#đối-chiếu-mức-bảo-vệ).
-- Chạy [bộ kiểm thử](./README.md#kiểm-thử-chính-skill) và [đối chiếu dữ kiện](./README.md#đối-chiếu-dòng-quan-trọng) khi có mốc độc lập. [Báo cáo cũ](./docs/release-validation.md) chỉ áp dụng cho 3.0.0.
-- Khi nâng cấp workspace cũ, kiểm tra nguồn, quyền và thay đổi cục bộ trước khi Apply. Hồ sơ hạn chế cần kênh xuất được duyệt và kiểm soát truy cập thực.
+- 16/12/2026 · [Mốc 3.1.1](./docs/as-built.md#mốc-phát-hành-311). Giữ tên `ai-portable-repo` và marker v3.0. Nhiều luồng và hợp đồng CLI cần [Software Standard](./docs/as-built.md#đối-chiếu-mức-bảo-vệ).
+- Đã nối tài liệu kho với mốc phát hành. Khi tiếp tục, so với tag và kiểm cả tệp ngoài Git. Bản cài qua junction thấy cả sửa dở.
+- Khi nâng cấp kho đích, kiểm nguồn, tùy chỉnh, quyền thực và kênh xuất. Thử tiếp nhận khi mất chat.
+- Chưa thử đổi tài khoản độc lập hay mất máy thật. Xem [cách diễn tập](./references/blind-rebuild-audit.md#4-diễn-tập-độc-lập-khi-được-yêu-cầu).

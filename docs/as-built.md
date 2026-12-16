@@ -15,7 +15,7 @@ Các CLI kiểm tra đầu vào cục bộ. Chúng không tự cài skill, sửa
 | [review-changes.py](../scripts/review-changes.py) | Chạy Git cục bộ, so tập đường dẫn thay đổi với từng ánh xạ As-Built. [Cách gọi và mã cảnh báo](../README.md#rà-soát-khi-mã-thay-đổi). |
 | [tests/run.py](../tests/run.py) | Dùng unittest tìm `verify.py` và `test_*.py`. Tổng hợp kết quả, trả 0 khi thành công, 1 nếu suite báo lỗi hoặc thất bại. Ca bị bỏ qua được báo riêng. |
 
-Bản 3.1.0 của skill giữ định dạng workspace v3.0. Kho phân phối dùng profile software. Mức Standard phù hợp vì cần giữ ổn định ba chế độ làm việc,
+Bản 3.1.1 của skill giữ định dạng workspace v3.0. Kho phân phối dùng profile software. Mức Standard phù hợp vì cần giữ ổn định ba chế độ làm việc,
 hai bản checker và hợp đồng rà soát Git. Không có giao diện đồ họa, dịch vụ mạng, cơ sở dữ liệu,
 tài khoản ứng dụng, dữ liệu production hay quy trình migration trong gói này.
 
@@ -97,10 +97,25 @@ Mỗi dòng ghi điều kiện ban đầu, thao tác và kết quả quan sát �
 | Kho Lite có ví dụ về thanh toán | Đối chiếu `low,volume`, `unknown` và `money` khi điều kiện thay đổi | Lần lượt KEEP, REVIEW, UPGRADE. Không ghi lại nguồn hay tự xác nhận bằng chứng. | [WorkspaceTest](../tests/test_workspace.py) |
 | Bản phân phối và tài liệu gốc | Chạy lệnh kiểm chứng chung | Khớp phiên bản, kiểm link bản phân phối, hai checker trả 0 trên kho thực, cầu nối nhắc cả hai tệp đầu phiên. | [ReleaseTest](../tests/test_release.py) và [HandoffTest](../tests/test_handoff.py) |
 
+## Mốc phát hành 3.1.1
+
+Bản [v3.1.1](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.1.1) cập nhật [hướng dẫn sử dụng](../README.md) và cách tiếp nhận kho khi thiếu lịch sử chat. Giữ marker `v3.0`, quy trình Apply 3.1, mẫu cho workspace đích và hợp đồng CLI.
+
+Khi kiểm bản này, đối chiếu `ai-portable-repo-v3.1.1.zip` với `SHA256SUMS` của cùng bản phát hành và tag `v3.1.1`. Xem [CI của tag](https://github.com/vkha03/ai-portable-spec/actions/workflows/verify.yml?query=branch%3Av3.1.1) để kiểm tra đúng commit. Mã băm và kết quả CI trong mục 3.1.0 chỉ áp dụng cho bản cũ.
+
+## Mốc phát hành 3.1.0
+
+Ngày 16/12/2026, [v3.1.0](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.1.0) phát hành tại [17c5ea8](https://github.com/vkha03/ai-portable-spec/commit/17c5ea8137ac7ebaebc545fd53ef6e3cd34b835e). Giữ marker `v3.0` vì định dạng workspace không đổi. Khi nâng cấp, kiểm hướng dẫn và khả năng làm tiếp dù marker đã đúng.
+
+- [CI của tag](https://github.com/vkha03/ai-portable-spec/actions/runs/49819289244) chạy đủ 60 bài trên từng môi trường Windows, Ubuntu và macOS 26 Intel. [Báo cáo 3.0.0](./release-validation.md) thuộc mốc cũ. Kết quả CI chỉ áp dụng cho cây đã phát hành.
+- Gói `ai-portable-repo-v3.1.0.zip` gồm 37 tệp. SHA-256 của ZIP là `b284ada8cc200ad8f09d2ff0c5716811f6a599b768ed821f8010f73339144d83`. Đối chiếu với mốc tin cậy trước khi giải nén vào thư mục riêng. So từng tệp với tag, kể cả tệp ẩn. Git có thể chuyển đổi dấu xuống dòng khi checkout.
+- Để biết Codex đang đọc bản nào, kiểm đường dẫn skill, đích liên kết, `metadata.version` trong SKILL và việc client nhận đúng một bản đang bật. Nếu thư mục skill là junction tới checkout, bản cài thấy cả sửa dở và không thể dùng làm bản sao độc lập. Tránh cài trùng hoặc ghi đè tùy chỉnh.
+
 ## Vận hành và phục hồi
 
-1. Chọn mốc từ [STATE](../STATE.md), [CHANGELOG](../CHANGELOG.md) và lịch sử Git nếu còn.
-   Khi chỉ mất ngữ cảnh, theo [AGENTS](../AGENTS.md) và kiểm cả thay đổi chưa commit trước khi tiếp tục.
+1. Theo [AGENTS](../AGENTS.md) để xác định quyền. Đối chiếu [STATE](../STATE.md), [CHANGELOG](../CHANGELOG.md), tag cần dùng và lịch sử nếu còn.
+   Khi đủ quyền, dùng `git diff v3.1.1 --stat` cho tệp đã theo dõi và `git status --short --branch -uall` cho trạng thái hiện tại. Kiểm riêng tệp bị bỏ qua. Thiếu Git thì so với danh mục và bản lưu đúng mốc.
+   Đọc đề xuất mở để hiểu việc dở. Xác định chức năng đã phát hành bằng mã, test và bằng chứng cùng phiên bản. Với đề xuất về tiếp nối, so từng tiêu chí với [quy trình 3.1](#tiếp-nối-công-việc-từ-bản-31) và [ca kiểm thử](../tests/test_continuity.py). Trạng thái thảo luận chưa xác nhận hay bác bỏ phần đã phát hành.
 2. Khi mất thư mục làm việc, lấy bản sao tin cậy cùng phiên bản vào thư mục riêng. Giữ cả tệp ẩn, tài liệu gốc,
    `docs/`, `references/`, `resources/`, `scripts/`, `tests/` và `.github/workflows/verify.yml`.
    Đối chiếu danh mục và hash với nguồn độc lập nếu có. Bản cài của agent có thể đã khác checkout.
@@ -108,7 +123,7 @@ Mỗi dòng ghi điều kiện ban đầu, thao tác và kết quả quan sát �
 3. Chuẩn bị Python 3.10+, Node 20+ và Git trong PATH, với quyền tạo và dọn kho thử trong thư mục tạm.
    Không có bước cài thư viện, lockfile, build, seed hay secret ứng dụng. Xem [.env.example](../.env.example).
    Nếu lỗi quyền ở thư mục tạm, kiểm tra quyền môi trường chạy. Phân biệt ca symlink bị bỏ qua trên Windows với ca junction.
-4. Từ gốc đã tin cậy, chạy các lệnh bên dưới. Đọc cả cảnh báo và danh sách ca bỏ qua. Xem [kết quả thử 3.0](./workspace-v3.md#kết-quả-tại-máy).
+4. Từ gốc đã tin cậy, chạy các lệnh bên dưới. Đọc cả cảnh báo và danh sách ca bỏ qua. [RFC nền](./rfc/non-software-workspaces.md) được giữ để truy nguyên nên có cảnh báo `RFC_IMPLEMENTED`. Kiểm riêng mọi cảnh báo mới. Xem [kết quả thử 3.0](./workspace-v3.md#kết-quả-tại-máy) để đối chiếu lịch sử.
    [CI](../.github/workflows/verify.yml) gọi lệnh cuối trên Ubuntu, Windows và macOS. Đối chiếu kết quả CI riêng.
 5. Nếu cần dùng bản đã phục hồi, làm theo [cách cài](../README.md#cài-và-nâng-cấp) và thử Audit trên kho mẫu ở phiên mới.
    Khi chỉ còn tài liệu, giữ riêng ca gốc và thực hiện [diễn tập độc lập](../references/blind-rebuild-audit.md).

@@ -3,7 +3,7 @@ name: ai-portable-repo
 description: >-
   Kiểm toán, lập kế hoạch hoặc áp dụng AI-Portable Workspace 3.1 cho kho phần mềm, học liệu, bộ tài liệu, lưu trữ và hồ sơ, kể cả khi không có Git. Dùng để bàn giao giữa AI, tích hợp nguồn, đánh giá lại mức bảo vệ, nâng cấp v2.1 hoặc chuẩn bị phục hồi. Use for workspace handoff, portability and recovery audits. Bỏ qua khi chỉ sửa tính năng, học bài, hỏi nghiệp vụ hoặc tra một tệp.
 metadata:
-  version: "3.1.0"
+  version: "3.1.1"
 ---
 
 # AI-Portable Workspace 3.1
