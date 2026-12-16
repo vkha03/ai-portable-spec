@@ -6,10 +6,11 @@ Bắt đầu từ việc người tiếp nhận cần làm, nguồn đang dùng,
 
 ### Tích hợp tại nguồn
 
-1. Liệt kê theo nhiệm vụ. Nêu nguồn và quyền, phần giữ hay bổ sung, khoảng thiếu, đường vào từ tài liệu cũ và cách thử. Giữ nguyên thay đổi đang làm và vùng đóng băng.
-2. Dùng nguồn đang có nếu đủ. Bổ sung ngay tại nguồn được phép khi có căn cứ. Nếu thiếu, tạo phần nhỏ nhất có người dùng và điều kiện cập nhật rõ, nối từ điểm tra cứu quen thuộc. Với nguồn chỉ đọc, giữ mã tham chiếu ổn định trong vùng được phép. Không tạo link vượt root hoặc lộ tên hồ sơ riêng.
-3. Phân biệt văn bản có hiệu lực, hành vi quan sát, bản trích, lời khai, nhận định và đề xuất. Nêu sai lệch và thẩm quyền xử lý. Giữ một nơi gốc cho mỗi thông tin và phạm vi hiệu lực. Khi nguồn đổi, sửa đúng nơi và kiểm tra đường dẫn từ điểm vào cũ.
-4. Ghi hướng dẫn đủ dùng tại điểm vào quen thuộc khi không có skill. Kết hợp các mục cùng ý, bỏ hướng dẫn mẫu và thông tin không áp dụng. Không sao chép nguyên checklist vào tài liệu nghiệp vụ. Luôn giữ quyền, ngoại lệ bắt buộc và cách tìm nguồn. Phần còn lại tra theo nhiệm vụ. Mở rộng khi thiếu sót có thể đổi kết luận, quyền, ảnh hưởng hoặc cách thử. Nếu thiếu nguồn thiết yếu, báo chưa xác minh.
+1. Mặc định khảo sát toàn bộ workspace được giao theo quyền hiện có. Không lấy danh mục, gói đọc đầu phiên, profile, Git hay phạm vi checker làm giới hạn tìm kiếm. Trước khi duyệt, xác định riêng quyền thấy tên, đọc, xuất ra công cụ, ghi và gửi ra ngoài. Với phần bị giới hạn, lọc trước khi liệt kê hoặc xuất, kể cả lỗi và kết quả tác vụ con. Khi quyền bị thu hồi, dừng dùng cả bản đã nạp của phần đó.
+2. Trước khi sửa, tìm các miền công việc và nguồn của từng miền, kể cả tài liệu chưa được liên kết, tệp mới, dữ liệu ngoài Git, tệp đổi tên và lịch sử chat có thể dùng. Đối chiếu với mục lục. Kho lớn có thể nhóm theo bộ cùng quy tắc, kiểm riêng ngoại lệ. Nêu phần chưa rà, thiếu, không đọc được hoặc cần xác nhận. Đừng suy ra nguồn không tồn tại chỉ vì chưa tìm thấy.
+3. Hợp nhất thành một hệ tài liệu chính. Với mỗi nguồn cũ, xác định nơi giữ nội dung, người cập nhật, thời điểm cập nhật và cách thử. Từ mỗi việc cần làm, lần ngược về đúng nguồn, phiên bản và vị trí. Chỉ bổ sung phần thiếu tại nguồn được phép, nối từ đường vào quen thuộc. Với bản gốc đóng băng hoặc chỉ đọc, giữ nguyên và dùng tham chiếu ổn định ở nơi được phép. Không tạo link vượt root hoặc lộ tên riêng.
+4. Phân biệt quy định có hiệu lực, hành vi quan sát, bản trích, lời khai, nhận định và đề xuất. Giữ một nơi gốc cho từng sự thật theo phạm vi và thời điểm. Đối chiếu cả tài liệu thay thế và ngày hiệu lực, kể cả khi tệp cũ còn nguyên. Giữ mâu thuẫn, nêu ai có thể giải quyết và việc nào còn làm được.
+5. Đặt quyền, ngoại lệ bắt buộc, cách tìm nguồn và cách tiếp tục khi thiếu chat hoặc skill ngay tại điểm vào. Dùng lại phần đã nạp còn đúng. Khi hỏi hiệu lực, kiểm cả nguồn mới dù sổ cũ có vẻ đủ và mọi băm đã biết còn khớp. Mở đúng trang, bảng hoặc ô bằng công cụ phù hợp. Nếu phải nhận dạng chữ từ ảnh, so số, ngày và ngoại lệ với bản gốc. Báo phần không đọc chắc. Bỏ lời nhắc mẫu và phần lặp. Tránh sao chép checklist vào tài liệu nghiệp vụ.
 
 ### Profile
 
@@ -17,8 +18,8 @@ Dòng đầu AGENTS.md dùng cú pháp [marker v3.0](../README.md#dùng-trong-co
 
 | Profile | Điều cần bàn giao vào tài liệu đang dùng | Thử tiếp nhận |
 | --- | --- | --- |
-| `learning` | Lộ trình và tiêu chí trong học liệu chung. Bài làm, lần đánh giá, điểm chưa biết và bước tiếp theo trong phạm vi riêng. | Phân biệt đã xem, đã luyện, đạt qua đánh giá. Không suy diễn năng lực từ số bài. |
-| `knowledge` | Nguồn được phép, cơ quan phê duyệt, phiên bản, phạm vi và khoảng hiệu lực, trang hoặc mục, quan hệ thay thế. | Trả lời theo ngày được hỏi. Nhận ra dự thảo mới hơn và báo nếu thiếu căn cứ. |
+| `learning` | Lộ trình và tiêu chí trong học liệu chung. Bài làm, lần đánh giá, điểm chưa biết và bước tiếp theo trong phạm vi riêng. | Tách đã xem, luyện có gợi ý và tự làm đạt. Không ghép điểm giữa người hoặc lần làm. Chọn lần kiểm độc lập tiếp theo từ lỗi còn lại. |
+| `knowledge` | Nguồn được phép, cơ quan phê duyệt, phiên bản, phạm vi và khoảng hiệu lực, trang hoặc mục, quan hệ thay thế. | Tra đúng ngày, nhận diện dự thảo, đính chính và bản bị rút. Tách quan sát khỏi suy luận, kiểm phương pháp và mẫu số trước khi gộp. |
 | `archive` | Mã tài sản, xuất xứ, phiên bản, vị trí được phép, mốc đối soát, bản sao độc lập và quyền khôi phục. | Phát hiện tệp mất hoặc đổi. Hash khớp chỉ chứng minh khớp mốc đối chiếu. |
 | `case` | Mỗi nhận định dẫn tới phiếu và vị trí. Tách ngày sự kiện, ngày ghi nhận, lời trình bày, mâu thuẫn và căn cứ còn thiếu. | Giữ hai lời khai khác nhau. Không ghi đè bản gốc hay lộ danh tính qua mục lục. |
 | `software` | Sáu miền bên dưới. Tích hợp vào đặc tả, mã, kiểm thử và quy trình vận hành hiện có. | Thử luồng chính, ngưỡng, ngoại lệ và từ chối quyền. |
@@ -44,7 +45,7 @@ Kho tĩnh có thể giữ mốc đối soát trong danh mục. Kho hoạt độn
 | Standard | API, ứng dụng hoặc dịch vụ có nhiều luồng, hợp đồng ổn định | [AGENTS](../resources/AGENTS.md.tmpl), [bản đồ](../resources/docs-readme.md.tmpl) thành `docs/README.md`, [mẫu RFC](../resources/rfc-template.md) thành `docs/rfc/_template.md`, `CHANGELOG.md` và `.env.example` |
 | Full | Dữ liệu production, phân quyền phức tạp, nhiều tích hợp hoặc yêu cầu phục hồi cao | Standard cùng ít nhất một ADR thực chất trong `docs/adr/`, kiểm tra ranh giới kiến trúc và CI gọi verify |
 
-Mọi mức phần mềm dùng [STATE](../resources/STATE.md.tmpl) và [cầu nối CLAUDE](../resources/CLAUDE.md.tmpl). Điền đầy đủ thông tin vào các tài liệu thật. Giữ các ô hướng dẫn điền trong mẫu RFC và ví dụ minh họa đặt trong khối mã. Dòng đầu AGENTS theo mẫu `<!-- ai-portable-spec: v3.0 | tier: standard | profiles: software -->` với tier thực. Tối đa 150 dòng ở gốc, 80 dòng mỗi AGENTS con, 60 dòng STATE. Giới hạn dòng là trần. Tránh nhồi nội dung vào dòng dài. Để sổ đội ngũ và lịch sử ở tệp riêng, nạp phần liên quan. Chỉ tạo cầu nối IDE khác nếu dự án sử dụng.
+Mọi mức phần mềm dùng [STATE](../resources/STATE.md.tmpl) và [cầu nối CLAUDE](../resources/CLAUDE.md.tmpl). Điền dữ kiện đã kiểm, bỏ chú thích chỉ dành cho người điền ở mẫu mới. Giữ các ô hướng dẫn điền trong mẫu RFC và ví dụ minh họa đặt trong khối mã. Dòng đầu AGENTS theo mẫu `<!-- ai-portable-spec: v3.0 | tier: standard | profiles: software -->` với tier thực. Tối đa 150 dòng ở gốc, 80 dòng mỗi AGENTS con, 60 dòng STATE. Giới hạn dòng là trần. Tránh nhồi nội dung vào dòng dài. Mọi lối vào phải dẫn qua bước xác định quyền trước khi mở STATE hay nguồn khác. Chỉ kiểm toàn cây nếu được duyệt cả cây. Để chi tiết ít dùng tại nơi được tra khi có việc. Với gói đã có, so phần luôn nạp trước và sau bằng cùng cách đo, kiểm lại trên câu hỏi hẹp và việc nhiều miền. Dung lượng byte chỉ cho biết độ dài, không đại diện cho token hoặc hiệu quả. Để sổ đội ngũ và lịch sử ở tệp riêng, nạp phần liên quan. Chỉ tạo cầu nối IDE khác nếu dự án sử dụng.
 
 - Lite đặt phần `## RFC` cuối spec. Mỗi đề xuất có tiêu đề `### Tên` và duy nhất một dòng `Status: EXPLORING` trong năm dòng đầu kể từ tiêu đề. Bỏ hướng dẫn ví dụ có thể bị đếm là RFC thật. Chỉ tạo .env.example khi cần.
 - Monorepo dùng quy tắc gốc và chỉ dẫn con theo stack, lệnh riêng và ngoại lệ. Giữ bản đồ chung trỏ đúng miền. Chạy checker với từng root độc lập nếu đó là các dự án chuẩn hóa riêng.
@@ -70,14 +71,31 @@ Mọi mức phần mềm dùng [STATE](../resources/STATE.md.tmpl) và [cầu n�
 
 Để lại quy tắc này và dấu hiệu cụ thể của từng miền ngay trong hướng dẫn của workspace. Không cần dịch vụ nền.
 
-1. **Đầu phiên** dùng hướng dẫn đang có, rà thay đổi liên quan từ mốc đã kiểm thành công. Có Git thì xem diff, index và tệp mới. Dùng `--base` nếu mốc rà khác commit sửa STATE. Không có Git thì đối chiếu danh mục, phiên bản, lịch sử hoặc xác nhận của người phụ trách. Không có mốc thì nêu giới hạn.
+1. **Đầu phiên** dùng hướng dẫn đang có, rà thay đổi liên quan từ mốc đã kiểm thành công. Trong phạm vi được duyệt, có Git thì xem diff, index và tệp mới. Kiểm cả nguồn ngoài Git và miền mới phát sinh. Dùng `--base` nếu mốc rà khác commit sửa STATE. Không có Git thì đối chiếu danh mục, phiên bản, lịch sử hoặc xác nhận của người phụ trách. Không có mốc thì nêu giới hạn.
 2. **Trước thay đổi hệ trọng** rà mục đích, người dùng, dữ liệu, quyền, tiền thật và phục hồi. Hỏi về điều ngoài kho nếu ảnh hưởng quyết định. Có thể dùng [--assess](../README.md#đánh-giá-lại-mức-yêu-cầu) với các tín hiệu đã xác định. Không tự gắn tín hiệu nếu chỉ gặp ví dụ trong tài liệu.
 3. **Quyết định** nêu mức khai báo, mức cần, bằng chứng và khoảng thiếu. Thiếu thông tin thì REVIEW. Mức cần cao hơn thì UPGRADE. Giữ an toàn ngay, dừng riêng hành động có rủi ro chưa kiểm soát. Nếu đã được phép, bổ sung phần thiếu và thử. Nếu chưa, nêu phần cần quyền. Không tự hạ mức. KEEP vẫn cần kiểm chứng hành vi.
-4. **Khi bàn giao** chỉ cập nhật nguồn đã đổi và mốc rà ở nơi sẵn có khi đã thực sự kiểm tra. Giữ mốc cũ nếu gián đoạn. Không đổi ngày hay sinh nhật ký khi không có thay đổi. Khi đóng kho, giữ mốc chốt và cách đối soát. Khi mở lại, kiểm tra quyền và hiệu lực nguồn.
+4. **Khi bàn giao** cập nhật phần đã đổi và kiểm tra lại từ điểm vào cũ. Chỉ cập nhật mốc cho phần đã kiểm chứng. Khi gián đoạn, giữ mốc cũ và phân biệt việc đang dở với kết quả đã xác nhận. Không đổi ngày hay sinh nhật ký khi không có thay đổi. Khi đóng kho, giữ mốc chốt và cách đối soát. Khi mở lại, kiểm tra quyền và hiệu lực nguồn.
+
+## Quyền khi tiếp nhận
+
+Từ yêu cầu hiện hành và quy định có thẩm quyền đã có trong phiên, xác định người dùng đang làm việc với vai trò nào. Chỉ mở điều khoản hoặc mốc bổ sung được phép đọc. Không bắt buộc có bảng phân quyền mới.
+
+| Căn cứ | Cách áp dụng |
+| --- | --- |
+| Chỉ có danh sách tài liệu mở đầu, đường dẫn kiểm thử hoặc phạm vi bàn giao kỹ thuật | Tìm trong cả workspace được giao. Giữ phạm vi hẹp cho chính phép kiểm hoặc gói xuất. |
+| Có căn cứ xác nhận giới hạn do mẫu cũ tự đặt, được phép thay và chưa được chủ kho phê chuẩn riêng | Khi Apply, bỏ đúng giới hạn đó. Thử cả nguồn hợp lệ ngoài chỉ mục và điều cấm khác còn hiệu lực. |
+| Chủ kho đã chốt giới hạn, dù câu chữ trùng với mẫu | Giữ giới hạn theo vai trò, hành động, nguồn và thời hạn. Không suy quyền ghi hay gửi từ quyền đọc. |
+| Cấm cụ thể, chưa rõ căn cứ hoặc vai trò | Giữ cấm ở phần liên quan. Tra phần còn lại. Nêu đúng quyền và nguồn cần phân xử nếu ảnh hưởng kết quả. |
+| Chủ kho gỡ hoặc cấp lại một phần theo thẩm quyền | Áp dụng ngay cho phần đã đổi, giữ các giới hạn khác. Không hỏi lại hay đòi đường dẫn từng tệp nếu đã được cấp cả vùng. |
+| Quyền bị thu hồi | Hủy tra cứu liên quan, bỏ kết quả chờ và đệm cũ, kiểm lại trước đầu ra. Chỉ mở lại trong phiên sạch nếu không cô lập được. |
+
+Ví dụ, người nhận gói sáu tệp đọc đúng sáu tệp nếu chủ hồ sơ quy định như vậy. Khi làm việc cho chủ hồ sơ đã được cấp toàn bộ vùng học vụ, tra cả phụ lục chưa được lập chỉ mục trong vùng ấy. Chỉ xuất phần được phép. Không có thông tin từ lịch sử chat chưa đủ để chứng minh ai đã phê duyệt hay gỡ lệnh.
 
 ## Hợp nhất và nâng cấp
 
-- Trước khi ghi, liệt kê tệp mới, tệp hợp nhất, quy tắc giữ lại và cách phục hồi bằng bản sao riêng. Không reset, stash hoặc ghi đè thay đổi của người khác. Giữ nguyên ràng buộc riêng trong CLAUDE hoặc chuyển đầy đủ sang AGENTS trước khi dùng cầu nối ba dòng. Nếu giới hạn xung đột, giữ quy tắc quan trọng và báo phần cần xử lý.
+- Đối chiếu [quyền khi tiếp nhận](#quyền-khi-tiếp-nhận). Gộp hướng dẫn theo ý nghĩa. Giữ quy tắc, ngoại lệ và quyền riêng đang có. Khi thiếu chỗ chỉ đường, sửa ngay câu liên quan để người nhận tìm thấy đúng nguồn. Kiểm đường cũ còn dùng được. Không sao chép nội dung mẫu theo khối.
+- Trước khi ghi, nêu tệp mới, tệp hợp nhất và cách hoàn tác. Kiểm tra có thể lấy lại nguyên bản trước khi sửa từ lịch sử hoặc bản sao riêng được phép, kể cả phần chưa commit và ngoài Git. Nếu chưa thể, giữ nguyên nguồn, bổ sung riêng tại nơi được phép. Đọc lại trước khi ghi, dừng phần xung đột nếu có sửa đồng thời. Không reset, stash hoặc ghi đè việc người khác. Giữ ràng buộc riêng trong CLAUDE hoặc chuyển đầy đủ sang AGENTS trước khi dùng cầu nối ba dòng.
+- Sau khi gộp, đối soát hai chiều với nguồn ban đầu, cả nội dung, ngoại lệ, đường vào và lịch sử. Giữ nguyên bản gốc cần bảo toàn. Chạy Apply lại cùng đầu vào thì không ghi lại tệp, giữ nguyên nội dung, thời gian sửa, mốc và changelog.
 - Phân biệt chính sách được ký duyệt với hành vi đang chạy. Khi hai nguồn lệch nhau, giữ nguyên quy định đã ký, mô tả hành vi quan sát được trong As-Built, trỏ qua lại nếu được phép và ghi điểm chờ xác nhận. Không tự sửa luật nghiệp vụ.
 - Nâng v2.1 theo từng root. Đối chiếu marker, quy tắc và lệnh đang chạy. Giữ nguyên tier và cấu trúc phần mềm mặc định. Nếu đổi profile, bảo toàn mọi kiểm tra và tài liệu cũ còn áp dụng. Nâng checker trước marker. Thử marker mới trên bản sao được phép, đồng thời giữ bản gốc đến khi đã kiểm chứng. Đổi marker ở nguồn sau cùng, chạy lại và so diff. Không tự đồng bộ các bản cài.
 - Nếu checker cũ chỉ nhận v2.1, không đưa marker mới vào cổng cũ rồi bỏ qua lỗi. Bảo toàn luật riêng, kiểm tra bản chuyển đổi trên fixture đạt và vi phạm. Nếu chưa thể tương thích, giữ marker đang dùng và báo chặn. Lỗi giữa chừng thì đối chiếu bản lưu, chỉ phục hồi phần của mình, không xóa nội dung mới của người khác. Tiếp tục từ phần đã kiểm, không nhân đôi mục.
@@ -87,9 +105,11 @@ Mọi mức phần mềm dùng [STATE](../resources/STATE.md.tmpl) và [cầu n�
 
 ## Vận hành và RFC
 
-Chỉ dùng RFC ở nơi đã chọn quy trình này. Với các miền khác, lưu vào nguồn chuyên môn được phép, chẳng hạn lần đánh giá hoặc bảng đối chiếu. Không ghi vào bản gốc đóng băng.
+Để lại quy tắc sau tại nơi người và AI thực sự bắt đầu làm việc. Trong công việc thường ngày được phép ghi, ngay khi có thay đổi đáng kể, lưu điều đã chốt, lý do, căn cứ và kết quả kiểm tra vào đúng nguồn. Nếu còn việc dở, ghi điểm dừng, điều chưa biết và bước tiếp theo có thể kiểm tra. Không chờ gọi lại skill hay lời nhắc lưu. Nếu phiên mất đột ngột, chỉ có thể dựa vào những gì đã lưu hoặc còn kiểm chứng được.
 
-Lưu theo chủ đề khi xuất hiện quyết định, lý do loại phương án, câu hỏi hoặc rủi ro mới có giá trị cho dự án. Tra cứu, nhắc lại và việc của dự án khác không tự sinh RFC. Không lưu nguyên văn chat. Phân biệt người dùng chốt với gợi ý của AI. Đối chiếu trạng thái hiện tại trước khi cập nhật để tránh ghi đè hoặc hồi sinh đề xuất cũ.
+Dùng chat còn truy cập được để hiểu ý định và đối chiếu với nguồn hiện hành. Tách quyết định của người dùng khỏi đề xuất của AI. Khi đổi ý hoặc hủy, cập nhật trạng thái và quan hệ thay thế, giữ lịch sử cần thiết. Tách đã tiếp xúc, tự thực hiện và được xác minh. Biên nhận cũ không xác nhận bản mới. Chỉ ghi sổ hay mô tả bàn giao không cho phép gửi. Đọc lại trước khi ghi để tránh hồi sinh quyết định cũ. Không lưu chat thô. Nếu bị cấm lưu hoặc chỉ đọc, tôn trọng giới hạn và nêu phần chưa lưu trong phạm vi được phép.
+
+Chỉ dùng RFC ở nơi đã chọn quy trình này. Gộp theo chủ đề khi thảo luận có quyết định, lý do loại phương án, câu hỏi hoặc rủi ro mới đáng giữ. Tra cứu, nhắc lại và việc của kho khác không tự sinh RFC. Với miền khác, dùng nguồn chuyên môn hiện hữu như lần đánh giá hoặc bảng đối chiếu. Không ghi vào bản gốc đóng băng.
 
 Mặc định EXPLORING. READY_TO_BUILD cần xác nhận phạm vi, tiêu chí và xử lý các câu hỏi chặn. REJECTED giữ lý do. SUPERSEDED trỏ đến thay thế. Sau khi thực hiện, cập nhật đúng As-Built, ADR nếu cần và kiểm chứng rồi chuyển IMPLEMENTED. Quyết định cũ chỉ được dùng theo đúng trạng thái. Không tự ý dọn tệp.
 

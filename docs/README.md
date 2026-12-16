@@ -1,6 +1,6 @@
 # ai-portable-spec · Bản đồ tài liệu
 
-Để tiếp tục phát triển skill, đọc [AGENTS](../AGENTS.md) và [STATE](../STATE.md) trước.
+Để tiếp tục phát triển skill, đọc [AGENTS](../AGENTS.md) trước để xác định quyền, rồi mở phần được phép của [STATE](../STATE.md).
 Để dùng skill cho kho khác, bắt đầu từ [hướng dẫn sử dụng](../README.md) và [SKILL](../SKILL.md).
 
 ## As-Built
@@ -9,7 +9,7 @@
 | --- | --- |
 | Phân biệt Audit, Plan, Apply và quyền ghi | [Quy trình của agent](../SKILL.md) |
 | Chọn profile, mức bảo vệ và cách nâng cấp | [Blueprint](../references/rebuild-blueprint.md) và [bộ mẫu](../resources/) |
-| Đổi hoặc kiểm tra hợp đồng CLI | [Check-docs](../README.md#check-docs), [rà soát Git](../README.md#rà-soát-khi-mã-thay-đổi) và [hành vi biên](./as-built.md#hợp-đồng-và-biên-tin-cậy) |
+| Đổi hoặc kiểm tra hợp đồng CLI | [Check-docs](../README.md#check-docs), [đối chiếu dòng](../README.md#đối-chiếu-dòng-quan-trọng), [rà soát Git](../README.md#rà-soát-khi-mã-thay-đổi) và [hành vi biên](./as-built.md#hợp-đồng-và-biên-tin-cậy) |
 | Kiểm tra mức cần thiết sau thay đổi | [Tín hiệu và kết quả CLI](../README.md#đánh-giá-lại-mức-yêu-cầu) và [quy tắc xử lý](../references/rebuild-blueprint.md#đánh-giá-lại) |
 | Xem phạm vi nâng cấp 3.0 và kết quả thử | [Kiểm định ứng viên](./release-validation.md) và [kế hoạch ban đầu](./workspace-v3.md) |
 | Hiểu thành phần và chiều phụ thuộc | [Kiến trúc kho skill](./as-built.md#thành-phần) |

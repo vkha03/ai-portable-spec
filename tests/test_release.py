@@ -63,7 +63,7 @@ class ReleaseTest(unittest.TestCase):
         frontmatter = instructions.split("---\n")[1]
         self.assertIn("name: ai-portable-repo\n", frontmatter)
         version = re.search(r'^  version: "(\d+\.\d+\.\d+)"$', frontmatter, re.M)[1]
-        self.assertEqual(version, "3.0.0")
+        self.assertEqual(version, "3.1.0")
         for f in ["README.md", "CHANGELOG.md"]:
             self.assertIn(version, (ROOT / f).read_text(encoding="utf-8"))
         for doc in [ROOT / "SKILL.md", ROOT / "README.md", *ROOT.glob("references/*.md")]:
@@ -102,6 +102,21 @@ class ReleaseTest(unittest.TestCase):
             put(".env.example", "# None")
             if tier == "full":
                 put("docs/adr/0001-local.md", "# Keep fixtures local")
+
+    def test_entry_points_preserve_scope_before_following_links(self):
+        for name in ("CLAUDE.md.tmpl", "docs-readme.md.tmpl"):
+            entry = (RESOURCES / name).read_text(encoding="utf-8")
+            with self.subTest(name=name):
+                self.assertLess(entry.index("AGENTS.md"), entry.index("xác định quyền"))
+                self.assertLess(entry.index("phần được phép"), entry.index("STATE.md"))
+        for name in ("AGENTS.md.tmpl", "AGENTS-lite.md.tmpl", "AGENTS-workspace.md.tmpl"):
+            entry = (RESOURCES / name).read_text(encoding="utf-8")
+            with self.subTest(name=name):
+                self.assertIn("Khi Apply, thử ca sai trên bản giả được phép", entry)
+                self.assertIn("Audit và Plan cấm ghi và chạy thử", entry)
+                if name != "AGENTS-workspace.md.tmpl":
+                    self.assertIn("RFC được cấp, không quét cây", entry)
+                    self.assertIn("Sửa As-Built thiếu, sai", entry)
 
     def test_templates_with_both_runtimes(self):
         for tier in ("lite", "standard", "full"):

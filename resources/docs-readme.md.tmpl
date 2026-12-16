@@ -1,10 +1,10 @@
 # <Tên dự án> — Bản đồ tài liệu
 
-Đầu phiên, đọc [AGENTS.md](../AGENTS.md) và [STATE.md](../STATE.md). Mở tài liệu theo miền đang làm. Mỗi quy tắc có một nguồn gốc, các nơi khác dẫn tới nguồn đó.
+Đọc [AGENTS.md](../AGENTS.md) trước để xác định quyền. Chỉ mở phần được phép của [STATE.md](../STATE.md) và tài liệu liên quan. Tra theo việc, tìm cả nguồn ngoài bản đồ khi cần. Mỗi quy tắc có một nơi chịu trách nhiệm. Dẫn tới đúng phần chứa căn cứ, phiên bản và ngoại lệ, giữ đường vào cũ và đường tra lại bản gốc.
 
 ## As-Built
 
-<!-- Thay các ô gợi ý bằng liên kết tương đối đến tệp thật của repo. Giữ cấu trúc sẵn có. Gộp các miền chung nguồn, bỏ dòng không áp dụng. -->
+<!-- Thay các ô gợi ý bằng liên kết tương đối đến tệp thật của repo. Giữ cấu trúc sẵn có và nối cả miền mới, việc dở và nơi theo dõi bước tiếp. Gộp các miền chung nguồn, bỏ dòng không áp dụng. -->
 
 | Khi cần tìm | Nguồn hiện hành |
 | --- | --- |
@@ -29,4 +29,5 @@ Dùng [mẫu RFC](./rfc/_template.md) cho từng chủ đề mới của dự á
 1. Xác định mốc cần khôi phục từ quy ước, trạng thái và [lịch sử thay đổi](../CHANGELOG.md).
 2. Đọc nghiệp vụ, giao diện nếu có, bảo mật và kịch bản nghiệm thu để xác định hành vi cần tái tạo.
 3. Đối chiếu kiến trúc, ADR, dữ liệu và hợp đồng. Dựng môi trường theo hướng dẫn vận hành và `../.env.example`. Kiểm kê tài sản, bản sao lưu và quyền truy cập ngoài Git.
-4. Chạy kiểm chứng và đối chiếu các kịch bản. Ghi rõ phần còn thiếu bằng chứng. Để RFC chưa triển khai ngoài phạm vi hiện trạng.
+4. Chạy kiểm chứng và đối chiếu các kịch bản. Để RFC chưa triển khai ngoài phạm vi hiện trạng.
+5. Kiểm riêng việc lấy lại dữ liệu ở vùng sạch theo mốc độc lập với bản sao. Thử dùng bản dựng với dữ liệu vừa phục hồi trong quyền được cấp. Nêu mốc đạt được và phần chưa xác minh.

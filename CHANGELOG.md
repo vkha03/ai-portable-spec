@@ -1,5 +1,15 @@
 # Lịch sử thay đổi
 
+## 3.1.0
+
+- Phân biệt quyền theo vai trò khi nâng cấp, giữ phần chưa được gỡ và bỏ mặc định cũ khi đủ căn cứ. Gộp hướng dẫn tại nguồn và rút gọn các mẫu.
+- Thêm công cụ tùy chọn `scripts/review-facts.py` đối chiếu dòng quan trọng với mốc độc lập. Thử cả trường hợp cấu trúc vẫn đạt khi nội dung đổi. Hai checker cấu trúc giữ nguyên.
+- Chặn tham số đường dẫn lặp, bỏ qua dòng chú thích HTML đơn giản và mã thụt lề bằng khoảng trắng kết hợp tab. Điểm vào yêu cầu xác định quyền trước khi mở STATE hoặc tìm RFC.
+- Apply đối soát toàn bộ hệ tài liệu được giao, giữ đường tra cũ và bản ngay trước thay đổi. Phân biệt phạm vi checker với quyền tìm và đọc. Giữ giới hạn được chủ kho chốt, kể cả khi bắt nguồn từ mẫu cũ.
+- Bổ sung cách dùng chat cùng nguồn chuyên môn, lưu việc dở, rà nguồn mới ngoài chỉ mục và xử lý thay đổi quyền trong ba mẫu AGENTS.
+- Tách kết quả tra cứu, thực hiện, dựng hành vi, khôi phục đúng mốc và dùng lại dữ liệu. Bổ sung đối chứng khi tài liệu lỗi thời vẫn vượt kiểm tra cấu trúc.
+- Giữ tên skill, marker, các chế độ và giao diện dòng lệnh. Bản cài và workspace cũ chỉ nhận thay đổi sau khi cập nhật và Apply theo quyền.
+
 ## 3.0.0 · 2026-12-14
 
 - Mở rộng `ai-portable-repo` cho học tập, tra cứu, lưu trữ và hồ sơ. Tích hợp vào tài liệu đang dùng, giữ nguồn gốc, phạm vi và quyền.

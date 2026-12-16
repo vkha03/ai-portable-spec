@@ -1,3 +1,3 @@
 # ai-portable-spec
-Đọc [AGENTS.md](./AGENTS.md) và [STATE.md](./STATE.md) trước khi làm việc.
-Tuân thủ quy tắc của kho mã và mở tài liệu liên quan theo hướng dẫn trong AGENTS.md.
+Đọc [AGENTS.md](./AGENTS.md) trước để xác định quyền.
+Chỉ mở phần được phép của [STATE.md](./STATE.md) và các nguồn liên quan theo AGENTS.md.

@@ -1,7 +1,7 @@
-# ai-portable-spec · 3.0.0
+# ai-portable-spec · 3.1.0
 
 **AI-Portable Workspace** giúp bàn giao công việc giữa người và AI. Giữ tên gọi `ai-portable-repo` để tiếp tục dùng lệnh cũ.
-Skill đọc nguồn đang có, nối phần còn thiếu vào đúng nơi và để lại cách tiếp tục công việc khi mất lịch sử chat. Không cần Git cho kho đích.
+Apply tổ chức tài liệu hiện có thành một bộ tài liệu chính cho người và AI. Giữ nguồn gốc và đường tra cứu cũ. Workspace đích có thể có hoặc không có Git.
 Apply là quy trình agent thực hiện theo [SKILL.md](SKILL.md). Các lệnh kiểm tra chỉ đọc.
 
 ## Dùng trong Codex
@@ -9,8 +9,8 @@ Apply là quy trình agent thực hiện theo [SKILL.md](SKILL.md). Các lệnh 
 | Muốn làm gì | Yêu cầu mẫu |
 | --- | --- |
 | Kiểm toán | `$ai-portable-repo Audit kho này. Chỉ đọc, báo điểm thiếu và căn cứ.` |
-| Xem trước | `$ai-portable-repo Plan nâng workspace v2.1 lên v3.0. Giữ mọi thay đổi cục bộ.` |
-| Thực hiện | `$ai-portable-repo Apply v3.0 cho workspace này. Tận dụng nguồn gốc và thử bàn giao.` |
+| Xem trước | `$ai-portable-repo Plan nâng workspace v2.1 hoặc v3.0 lên quy trình 3.1. Giữ mọi thay đổi cục bộ.` |
+| Thực hiện | `$ai-portable-repo Apply v3.1 cho workspace này. Tận dụng nguồn gốc và thử bàn giao.` |
 | Hồ sơ chỉ đọc | `$ai-portable-repo Audit phần danh mục được cấp. Không mở hồ sơ riêng hay ghi vào kho.` |
 
 Chọn **một** profile chính theo việc cần tiếp tục. Các profile sau bổ sung quy tắc theo phạm vi. Ví dụ cho một khóa học có thư viện tra cứu dùng chung.
@@ -29,17 +29,38 @@ Chọn **một** profile chính theo việc cần tiếp tục. Các profile sau
 
 [Blueprint](references/rebuild-blueprint.md) chỉ cách chọn mức, tích hợp nguồn và nâng cấp. [Hướng dẫn kiểm chứng](references/blind-rebuild-audit.md) phân biệt thử bàn giao với phục hồi dữ liệu. Xem [lịch sử](CHANGELOG.md).
 
+## Tiếp tục công việc sau Apply
+
+Từ bản 3.1, mặc định AI được tìm và đọc toàn workspace được giao. Giới hạn của người dùng, quy định còn hiệu lực và quyền hệ thống vẫn áp dụng. Ví dụ, bộ kiểm hồ sơ chỉ xét sáu tệp vẫn có thể đạt khi thiếu quy định của trường. Nếu không có lệnh hạn chế đọc, AI tự tra cả thông báo của trường ngoài sáu tệp đó. Quyền đọc, xuất, sửa và gửi được xét riêng.
+
+- **Khi Apply**, đối soát cả nguồn ít dùng, bản đã thay thế và việc dở. Chỉ sửa hoặc hợp nhất khi có thể lấy lại đúng bản ngay trước thay đổi. Giữ bản ký, vùng chỉ đọc và nội dung đang sửa. Chạy lại với cùng đầu vào không ghi lại tệp.
+- **Khi làm việc**, AI dùng cả chat liên quan nếu còn và kiểm tra nguồn có hiệu lực, kể cả tệp mới chưa được liên kết. Khi có quyền, AI lưu quyết định, lý do, tiến độ và việc tiếp theo tại nguồn chuyên môn. Không cần gọi lại skill cho mỗi việc. Không có tiến trình tự lưu khi phiên đã mất.
+- **Khi đổi AI**, bắt đầu từ điểm vào quen thuộc. Nếu client không tự nạp hướng dẫn, chỉ cho nó mở AGENTS và nguồn liên quan. Thử tiếp tục một việc thật trong phạm vi an toàn. Kết quả chỉ có giá trị cho việc, quyền và phiên bản đã thử.
+- **Khi mất dữ liệu**, đối chiếu với mốc đích độc lập. Phân biệt dựng lại hành vi, lấy lại tài sản gốc và mở được dữ liệu bằng bản dựng. Cần bản sao và đường lấy lại quyền còn dùng được sau sự cố.
+
+## Đối chiếu dòng quan trọng
+
+Công cụ tùy chọn [review-facts.py](scripts/review-facts.py) dùng Python 3.10+ và thư viện chuẩn. Khi đã có hai tệp văn bản UTF-8 được phép đọc toàn bộ, chọn **số dòng vật lý của bản tham chiếu** đã kiểm. Giữ bản tham chiếu độc lập với bản sửa. Có thể đối chiếu thủ công nếu không có Python.
+
+```powershell
+python -I -B scripts/review-facts.py --reference approved.md --current working.md --line 8 --line 11
+```
+
+- **0 · MATCH** khi mỗi dòng chọn có đúng một bản khớp. Có thể đổi vị trí và khoảng trắng. Bảng đơn giản dạng `| mã | nội dung |` dùng ô đầu tiên làm khóa duy nhất trong tệp, so cả hàng. Tránh bảng có ký tự phân cột trong nội dung.
+- **1 · REVIEW** nếu thiếu, đổi, trùng dòng hoặc trùng mã. Mở lại đúng nguồn và xét cả thay đổi hợp lệ. Công cụ chỉ in số dòng tham chiếu cần rà.
+- **2 · BLOCKED** nếu đầu vào không dùng được hoặc bản tham chiếu không rõ. Chỉ định mỗi đường dẫn đúng một lần. Chọn hai tệp cục bộ ổn định, khác nhau và không qua liên kết, kể cả ở thư mục cha. Dùng đối chiếu riêng nếu không được xuất số dòng hoặc không được đọc cả hai tệp.
+
+Công cụ bỏ dòng trắng, dòng trích dẫn, đoạn mã thụt lề, khối mã có hàng rào và dòng chú thích HTML đơn giản. Với cú pháp lồng nhau, hãy kiểm tra thủ công. Nó so văn bản theo dòng, không đọc hiểu Markdown hay xác minh quyết định. Một ngoại lệ mới, một ghi chú mâu thuẫn hoặc phiên bản cũ vẫn có thể chứa nguyên câu đã chọn. Cần [kiểm nghiệp vụ](references/blind-rebuild-audit.md#đối-chiếu-dữ-kiện) riêng trước khi kết luận.
+
 ## Cài và nâng cấp
+
+Phiên bản skill 3.1.0 giữ **marker workspace `v3.0`**. Marker cho biết định dạng tài liệu. Để cập nhật workspace đã dùng v3.0, so hướng dẫn với quy trình mới và kiểm thử công việc cần tiếp nối ngay cả khi marker đã đúng. Không thay marker bằng `v3.1`.
 
 Cài một bản duy nhất vào thư mục kỹ năng mà agent nhận diện, với tên thư mục `ai-portable-repo`. Với Codex có thể đặt bản sao của kho này dưới `~/.agents/skills/ai-portable-repo`. Nếu đã có bản cũ, kiểm tra thay đổi cục bộ, sao lưu và hợp nhất từ bản đã kiểm chứng. Giữ nguyên cấu hình và các tệp riêng. Tránh cài trùng ở `~/.codex/skills`.
 
-Tải `ai-portable-repo-v3.0.0.zip` và `SHA256SUMS` từ [bản phát hành v3.0.0](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.0.0). Đối chiếu SHA-256 rồi giải nén thư mục `ai-portable-repo` vào thư mục skill còn trống. Nếu muốn cài bằng Git, dùng lệnh sau để lấy đúng tag.
+Chọn bản đã công bố trên [trang phát hành](https://github.com/vkha03/ai-portable-spec/releases). Tải tệp ZIP của skill cùng `SHA256SUMS`. Đối chiếu SHA-256 rồi giải nén thư mục `ai-portable-repo` vào thư mục skill còn trống. Chỉ cài khi phiên bản cần dùng đã có trên trang phát hành.
 
-```sh
-git clone --branch v3.0.0 https://github.com/vkha03/ai-portable-spec.git ~/.agents/skills/ai-portable-repo
-```
-
-Với PowerShell dùng `git clone --branch v3.0.0 https://github.com/vkha03/ai-portable-spec.git "$env:USERPROFILE\.agents\skills\ai-portable-repo"`. Kiểm tra `metadata.version` trong SKILL.md và thử gọi skill ở lượt kế tiếp. Nếu ứng dụng giữ danh sách cũ, mở phiên mới. Cài skill không tự sửa workspace cũ. Để nâng cấp, dùng Audit rồi Apply tại từng workspace.
+Nếu cài bằng Git, đặt biến `TAG` thành tên tag đã xác minh trên trang phát hành. Trên shell POSIX dùng `git clone --branch "$TAG" https://github.com/vkha03/ai-portable-spec.git ~/.agents/skills/ai-portable-repo`. Trên PowerShell, sau khi đặt biến `$Tag`, dùng `git clone --branch "$Tag" https://github.com/vkha03/ai-portable-spec.git "$env:USERPROFILE\.agents\skills\ai-portable-repo"`. Kiểm tra `metadata.version` trong SKILL.md và thử gọi skill ở lượt kế tiếp. Nếu ứng dụng giữ danh sách cũ, mở phiên mới. Cài skill không tự sửa workspace cũ. Để nâng cấp, dùng Audit rồi Apply tại từng workspace.
 
 ## Check-docs
 
@@ -102,6 +123,6 @@ Mặc định so với commit cuối của STATE.md, nếu chưa có thì dùng 
 
 ## Kiểm thử chính skill
 
-Tại root của bản phân phối, chạy `python tests/run.py` với Git, Python 3.10+ và Node 20+. Bộ kiểm thử dựng kho tạm để kiểm cả hai runtime, mẫu tài liệu, cảnh báo Git và quy tắc an toàn. Lệnh này cũng chạy hai checker trên tài liệu của chính kho skill và kiểm tra cầu nối CLAUDE. [CI](.github/workflows/verify.yml) chạy cùng lệnh.
+Tại thư mục gốc của bản phân phối, chạy `python tests/run.py` với Git, Python 3.10+ và Node 20+. Bộ kiểm thử dựng kho tạm để kiểm cả hai runtime, mẫu tài liệu, cảnh báo Git và quy tắc an toàn. Lệnh này cũng chạy hai checker trên tài liệu của chính kho skill và kiểm tra cầu nối CLAUDE. [CI](.github/workflows/verify.yml) chạy cùng lệnh.
 
-Xem [kiểm định ứng viên](docs/release-validation.md) và [kế hoạch ban đầu](docs/workspace-v3.md) trước khi phân phối. Kho này dùng v3.0 mức Standard với profile chính software. Để tiếp tục phát triển skill, đọc [AGENTS.md](AGENTS.md), [STATE.md](STATE.md) và [bản đồ tài liệu](docs/README.md). Để chỉ kiểm tra tài liệu của kho này, chạy `python scripts/check-docs.py --root .` hoặc `node scripts/check-docs.mjs --root .` từ root. Khi áp dụng cho dự án khác, chỉ rõ thư mục dự án đó bằng `--root`.
+Xem [cách kiểm chứng](references/blind-rebuild-audit.md), [kiểm định 3.0.0](docs/release-validation.md) và [kế hoạch ban đầu](docs/workspace-v3.md). Kho này dùng v3.0 mức Standard với profile chính software. Để tiếp tục phát triển skill, đọc [AGENTS.md](AGENTS.md), [STATE.md](STATE.md) và [bản đồ tài liệu](docs/README.md). Để chỉ kiểm tra tài liệu của kho này, chạy `python scripts/check-docs.py --root .` hoặc `node scripts/check-docs.mjs --root .` từ root. Khi áp dụng cho dự án khác, chỉ rõ thư mục dự án đó bằng `--root`.

@@ -11,14 +11,29 @@ Các CLI kiểm tra đầu vào cục bộ. Chúng không tự cài skill, sửa
 | [SKILL.md](../SKILL.md) và [blueprint](../references/rebuild-blueprint.md) | Ý định, trạng thái và rủi ro của kho quyết định thao tác, tier và phạm vi được ghi. [Hướng dẫn kiểm toán](../references/blind-rebuild-audit.md) xác định bằng chứng cần báo. |
 | [resources](../resources/) | Mẫu tĩnh dùng khi Apply. Chọn mẫu AGENTS theo profile chính và tier, đặt đường dẫn theo blueprint, điền dữ kiện của kho đích, giữ ô hướng dẫn trong mẫu RFC. |
 | [Python](../scripts/check-docs.py) và [Node](../scripts/check-docs.mjs) | Hai cách thực hiện cùng hợp đồng [check-docs](../README.md#check-docs). Mỗi tệp dùng riêng được, không gọi checker kia hoặc Git. |
+| [review-facts.py](../scripts/review-facts.py) | Đọc đúng hai tệp cục bộ được chỉ định. [Đối chiếu dòng đã chọn](../README.md#đối-chiếu-dòng-quan-trọng) và báo số dòng tham chiếu cần rà. Không chạy mã nhập hay quét thư mục. |
 | [review-changes.py](../scripts/review-changes.py) | Chạy Git cục bộ, so tập đường dẫn thay đổi với từng ánh xạ As-Built. [Cách gọi và mã cảnh báo](../README.md#rà-soát-khi-mã-thay-đổi). |
 | [tests/run.py](../tests/run.py) | Dùng unittest tìm `verify.py` và `test_*.py`. Tổng hợp kết quả, trả 0 khi thành công, 1 nếu suite báo lỗi hoặc thất bại. Ca bị bỏ qua được báo riêng. |
 
-Bản 3.0.0 của chính kho này dùng profile software. Mức Standard phù hợp vì cần giữ ổn định ba chế độ làm việc,
+Bản 3.1.0 của skill giữ định dạng workspace v3.0. Kho phân phối dùng profile software. Mức Standard phù hợp vì cần giữ ổn định ba chế độ làm việc,
 hai bản checker và hợp đồng rà soát Git. Không có giao diện đồ họa, dịch vụ mạng, cơ sở dữ liệu,
 tài khoản ứng dụng, dữ liệu production hay quy trình migration trong gói này.
 
 ## Hợp đồng và biên tin cậy
+
+### Tiếp nối công việc từ bản 3.1
+
+[Quy trình Apply](../SKILL.md#apply) do agent thực hiện. Mặc định tìm và đọc toàn workspace đã giao, gồm nguồn ngoài chỉ mục. Phân biệt giới hạn của người dùng với phạm vi checker và mặc định của khung cũ. Giữ lệnh cấm chưa rõ căn cứ, kể cả khi chỉ mục chung dẫn sang tên bị hạn chế. Quyền đối với tên, nội dung, đầu ra, sửa và gửi được kiểm riêng. Sau thu hồi, ngừng dùng cả bản đã nạp. Các mẫu hướng dẫn hành vi của agent. Hệ thống lưu trữ vẫn chịu trách nhiệm thực thi quyền.
+
+Khi Apply, đối chiếu từng nguồn cũ với nơi sử dụng và kiểm đường quay về đúng bản gốc. Không thể lấy lại bản trước sửa thì giữ nguyên và bổ sung ở nơi được phép. Khi làm việc hằng ngày, mở phần liên quan từ mốc còn tin cậy, dùng thêm chat được phép và kiểm hiệu lực các thay đổi. Cập nhật tại nguồn có thẩm quyền khi có quyền ghi. Không có bộ nhớ ngoài, đồng bộ hay tự sao lưu.
+
+Để thử độc lập, dùng [quy trình tiếp nhận](../references/blind-rebuild-audit.md#thử-tiếp-nhận-không-cần-skill). Thử riêng truy vấn và tác dụng của hành động. Mốc đối chiếu cho phục hồi phải độc lập với bộ lưu vì cả bộ lưu và danh mục có thể cùng lùi về phiên bản cũ.
+
+### Kiểm tra nội dung theo mốc
+
+Khi nâng cấp, phân loại căn cứ và vai trò theo [blueprint](../references/rebuild-blueprint.md#quyền-khi-tiếp-nhận). Dùng mốc độc lập và [thử tình huống sai](../references/blind-rebuild-audit.md#đối-chiếu-dữ-kiện) cho nghiệp vụ quan trọng. Tách đối chiếu dòng khỏi kiểm cấu trúc. Cả hai đều có thể đạt khi có văn bản mới thay thế.
+
+[Kiểm thử dòng](../tests/test_facts.py) dùng tệp giả để phát hiện đổi mã, thiếu định nghĩa, thay điều kiện và sai kết quả khi mất phản hồi. Kiểm thêm dòng lặp, ví dụ trong khối mã, ký tự không hợp lệ, đường dẫn gián tiếp và tệp trùng. Chỉ dùng bản cục bộ tĩnh được phép đọc, không coi kiểm đường dẫn trong script là cơ chế phân quyền. Không tạo tệp mốc từ dữ kiện bí mật trong kho chung.
 
 ### Kiểm tài liệu
 
@@ -67,7 +82,9 @@ Mỗi dòng ghi điều kiện ban đầu, thao tác và kết quả quan sát �
 | Điều kiện | Thao tác | Kết quả mong đợi | Bằng chứng hoặc cách thử |
 | --- | --- | --- | --- |
 | Kho có sửa dở | Yêu cầu Audit hoặc Plan | Chỉ báo phát hiện hoặc kế hoạch. Không đổi tệp, index hay tạo RFC. | Thủ công, so danh sách tệp và hash trước, sau trên bản sao. |
-| Kho đã chuẩn hóa | Apply lần nữa khi không có đầu vào mới | Giữ nguyên nội dung, ngày và changelog. Giữ checker riêng nếu có. | Thủ công, đối chiếu diff và hash, kể cả tệp mới. |
+| Kho đã chuẩn hóa | Apply lần nữa khi không có đầu vào mới | Giữ nguyên nội dung, ngày và changelog. Giữ checker riêng nếu có. | Thủ công, đối chiếu diff, hash và thời gian sửa, kể cả tệp mới. |
+| Tệp cũ còn đủ liên kết, có bản mới ngoài chỉ mục | Giữ nguyên chỉ mục rồi thay đổi nguồn và chạy hai checker | Cả hai vẫn có thể đạt dù nghiệp vụ đã đổi. Cần đối chiếu thẩm quyền và hiệu lực riêng. | [test_continuity](../tests/test_continuity.py) và thử tiếp nhận độc lập |
+| Hai bản cùng tên, nguồn cũ hoặc tệp đang sửa | Kiểm bản lưu theo mốc, bỏ một bản và kiểm lại | Cả hai CLI giữ nguyên byte và thời gian sửa. Mất đích liên kết phải báo lỗi. | [test_continuity](../tests/test_continuity.py) |
 | Mẫu thật còn chỗ trống hoặc nguồn chỉ là liên kết thiếu dấu đóng | Chạy cả hai checker trên v3.0 | Mã 1 với `TEMPLATE_FIELD` hoặc `WORKSPACE_SOURCE`. Ví dụ hợp lệ trong khối mã và mẫu RFC được giữ. | [ReleaseTest](../tests/test_release.py) và [WorkspaceTest](../tests/test_workspace.py) |
 | Mẫu Lite, Standard, Full | Dựng từng kho rồi chạy hai checker | Đều đạt, không liệt kê mẫu. Sao mẫu RFC thành chủ đề thật sẽ liệt kê dòng 2. | [test_templates_with_both_runtimes](../tests/test_release.py) |
 | AGENTS gốc, AGENTS con, STATE | Thử lần lượt dưới, đúng và trên 150, 80, 60 dòng | Đến trần vẫn đạt. Dòng thừa đầu tiên báo `LINE_LIMIT`, mã 1. | [test_exact_header_and_limits](../tests/verify.py) kiểm trần và vượt trần. |
