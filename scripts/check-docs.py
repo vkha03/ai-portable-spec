@@ -243,10 +243,19 @@ def prose(lines: list[str], *, prompts=False) -> list[str]:
     blocks = []
     closing = None
     comment = False
+    html_end = None
     for line in lines:
         if closing:
             if closing.fullmatch(line):
                 closing = None
+            blocks.append("")
+            continue
+        if not comment and (tag := re.match(r" {0,3}<(pre|code)(?=[\s>])", line, re.I)):
+            if not html_end:
+                html_end = re.compile(r"</" + tag[1] + r"\s*>", re.I)
+        if html_end:
+            if html_end.search(line):
+                html_end = None
             blocks.append("")
             continue
         if not comment and (opening := FENCE.match(line)):
@@ -293,15 +302,13 @@ def used_refs(lines):
             for m in REF_USE.finditer(line)}
 
 
-def destination(text: str, strict=False, reference=False) -> str:
+def destination(text: str, strict=False, reference=False) -> str | None:
     text = text.lstrip()
     if text.startswith("<"):
         target, end, tail = text[1:].partition(">")
-        if not strict:
-            return target
         if not end or "<" in target:
-            return ""
-        return target if valid_tail(tail, reference) else ""
+            return None  # Malformed delimiter, distinct from an empty or anchor-only link.
+        return target if not strict or valid_tail(tail, reference) else ""
     depth = 0
     escaped = False
     for index, char in enumerate(text):
@@ -335,6 +342,9 @@ def local_links(lines: list[str], *, sources=False):
             if sources and reference and match[0].strip()[1:-2].lower() not in used:
                 continue
             target = destination(line[match.end():], sources, reference)
+            if target is None:
+                yield number, ""
+                continue
             if re.match(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|//)", target):
                 continue
             path = re.split(r"[?#]", target, maxsplit=1)[0]
@@ -399,6 +409,8 @@ class Check:
         self.rfcs += 1
         declarations = []
         for index, line in enumerate(lines):
+            if INDENT.match(line):
+                continue
             if prefix := STATUS_PREFIX.match(line):
                 value = STATUS_VALUE.fullmatch(line[prefix.end():])
                 declarations.append((index, value[1].upper() if value else ""))
@@ -452,10 +464,11 @@ class Check:
             self.report("IO_ERROR", name)
             return
         lines = raw.removesuffix("\n").split("\n") if raw else []
-        if not raw.strip() and (rfc or name.endswith("/AGENTS.md")):
+        nonempty = any(not c.isspace() and unicodedata.category(c) not in {"Cc", "Cf"} for c in raw)
+        if not nonempty and (rfc or name.endswith("/AGENTS.md")):
             self.report("EMPTY_FILE", name)
         if not self.listing:
-            if raw.strip():
+            if nonempty:
                 self.nonempty.add(name)
             elif name.lower().endswith(".md") and self.primary != "software":
                 info = (self.root / name).lstat()

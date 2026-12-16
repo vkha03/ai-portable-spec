@@ -77,6 +77,40 @@ class FactReviewTest(unittest.TestCase):
             self.invoke(2, 1)
         self.invoke(2, 1, reference=self.ref.parent)
 
+    def test_lazy_quotes_and_html_code_are_not_evidence(self):
+        self.ref.write_bytes(TEXT.encode())
+        for example in ("> Example\ncontinued\n"+TEXT, "  > Example\n"+TEXT,
+                        "<PRE class='example'>\n"+TEXT+"</pre>\n",
+                        "<code>\n"+TEXT+"</code>\n",
+                        "<pre><code>\n~~~\n"+TEXT+"</code></pre>\n"):
+            with self.subTest(example=example):
+                self.target.write_bytes(example.encode())
+                self.invoke(1, 1)
+                self.invoke(2, example.splitlines().index(TEXT.strip())+1,
+                            reference=self.target, current=self.ref)
+                self.target.write_bytes((example+"\n"+TEXT).encode())
+                self.invoke(0, 1)
+        for prefix in ("> Example\n## Live\n", "> Example\n~~~\na\n~~~\n", "<pre>sample</pre>\n"):
+            self.target.write_bytes((prefix+TEXT).encode())
+            self.invoke(0, 1)
+        for prefix in ("<pre>\n", "<pre><code>\n</pre>\n"):
+            self.target.write_bytes((prefix+TEXT).encode())
+            self.invoke(2, 1)
+
+    def test_decimal_lines_and_invisible_input(self):
+        self.ref.write_bytes(TEXT.encode())
+        self.target.write_bytes(TEXT.encode())
+        for n in ("0_1", "+1", "1 ", "１", "٠١"):
+            self.invoke(2, n)
+        self.invoke(0, "01")
+        hidden = " \t\u0085\u00ad\u200b\ufeff\x1b\n"
+        self.target.write_bytes(hidden.encode())
+        self.invoke(2, 1)
+        self.ref.write_bytes((hidden+TEXT).encode())
+        self.target.write_bytes((hidden+TEXT).encode())
+        self.invoke(2, 1)
+        self.invoke(0, 2)
+
     def test_added_contradiction_still_needs_an_authority_check(self):
         self.ref.write_bytes(TEXT.encode())
         self.target.write_bytes((TEXT + "Later exception: include assisted attempts.\n").encode())

@@ -239,11 +239,17 @@ function readLines(root, file) {
 // Preserve line offsets and code-only link labels. Keep backticks around
 // literal status names, since they are allowed by the legacy declaration.
 function markdown(lines, prompts = false) {
-  let fence, comment = false;
+  let fence, htmlEnd, comment = false;
   const blocks = lines.map(raw => {
     const marker = raw.match(/^\s*(?:>\s*)*(`{3,}|~{3,})(.*)$/);
     if (fence) {
       if (marker && marker[1].startsWith(fence) && !marker[2].trim()) fence = null;
+      return "";
+    }
+    const tag = !comment && !htmlEnd && raw.match(/^ {0,3}<(pre|code)(?=[\s>])/i);
+    if (tag) htmlEnd = new RegExp("</" + tag[1] + "\\s*>", "i");
+    if (htmlEnd) {
+      if (htmlEnd.test(raw)) htmlEnd = null;
       return "";
     }
     if (marker && !comment) {
@@ -296,8 +302,8 @@ function validTail(tail, reference) {
 function destination(value, strict, reference) {
   if (value.startsWith("<")) {
     const end = value.indexOf(">");
-    if (end < 0 || (strict && (value.slice(1, end).includes("<") ||
-        !validTail(value.slice(end + 1), reference)))) return "";
+    if (end < 0 || value.slice(1, end).includes("<")) return null;
+    if (strict && !validTail(value.slice(end + 1), reference)) return "";
     return value.slice(1, end);
   }
   let depth = 0, i = 0;
@@ -311,7 +317,7 @@ function destination(value, strict, reference) {
     }
   }
   if (strict && (depth || !validTail(value.slice(i), reference))) return "";
-  return value.slice(0, i).replace(/\\([()\\ ])/g, "$1");
+  return value.slice(0, i);
 }
 
 function* localLinks(line, used) {
@@ -320,10 +326,16 @@ function* localLinks(line, used) {
   for (const match of line.matchAll(targets)) {
     const reference = match[0].trimEnd().endsWith(":");
     if (used && reference && !used.has(match[0].trim().slice(1, -2).toLowerCase())) continue;
-    const target = destination(line.slice(match.index + match[0].length), !!used, reference).split(/[?#]/, 1)[0];
+    const raw = destination(line.slice(match.index + match[0].length), !!used, reference);
+    if (raw === null) {
+      yield "";
+      continue;
+    }
+    const target = raw.split(/[?#]/, 1)[0];
     if (!target || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(target)) continue;
     try {
-      yield decodeURIComponent(target.replace(/%(?![0-9a-f]{2})/gi, "%25"));
+      const unescaped = target.replace(/\\([()\\ ])/g, "$1");
+      yield decodeURIComponent(unescaped.replace(/%(?![0-9a-f]{2})/gi, "%25"));
     } catch {
       yield "";
     }
@@ -358,6 +370,7 @@ function checkRfc(file, rows, start, end, open) {
   rfcs++;
   let status, line;
   for (let i = start; i < end; i++) {
+    if (INDENT.test(rows[i])) continue;
     const label = rows[i].match(STATUS_LABEL);
     if (!label) continue;
     const value = rows[i].slice(label[0].length).match(STATUS_VALUE)?.[1].toUpperCase();
@@ -450,7 +463,7 @@ function check({ root, open }) {
       fail("IO_ERROR", file);
       continue;
     }
-    const nonempty = lines.some(line => line.trim());
+    const nonempty = lines.some(line => /[^\p{White_Space}\p{Cc}\p{Cf}]/u.test(line));
     if ((rfc || file.endsWith("/AGENTS.md")) && !nonempty) fail("EMPTY_FILE", file);
     if (!open) {
       files.set(file, nonempty);

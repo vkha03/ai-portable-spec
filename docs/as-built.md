@@ -33,6 +33,8 @@ Khi Apply, đối chiếu từng nguồn cũ với nơi sử dụng và kiểm �
 
 Khi nâng cấp, phân loại căn cứ và vai trò theo [blueprint](../references/rebuild-blueprint.md#quyền-khi-tiếp-nhận). Dùng mốc độc lập và [thử tình huống sai](../references/blind-rebuild-audit.md#đối-chiếu-dữ-kiện) cho nghiệp vụ quan trọng. Tách đối chiếu dòng khỏi kiểm cấu trúc. Cả hai đều có thể đạt khi có văn bản mới thay thế.
 
+Mỗi `--line` nhận số nguyên dương viết bằng chữ số ASCII. Dòng có thể tiếp nối đoạn trích dẫn được loại để tránh lấy ví dụ làm bằng chứng. Dùng dòng trắng để kết thúc đoạn trích dẫn. Với khối `pre` hoặc `code` đơn giản ở đầu dòng, thẻ đóng sai hoặc thiếu chặn phép đối chiếu. Dòng chỉ chứa khoảng trắng, ký tự điều khiển hoặc định dạng không thể làm mốc.
+
 [Kiểm thử dòng](../tests/test_facts.py) dùng tệp giả để phát hiện đổi mã, thiếu định nghĩa, thay điều kiện và sai kết quả khi mất phản hồi. Kiểm thêm dòng lặp, ví dụ trong khối mã, ký tự không hợp lệ, đường dẫn gián tiếp và tệp trùng. Chỉ dùng bản cục bộ tĩnh được phép đọc, không coi kiểm đường dẫn trong script là cơ chế phân quyền. Không tạo tệp mốc từ dữ kiện bí mật trong kho chung.
 
 ### Kiểm tài liệu
@@ -42,19 +44,19 @@ Khi nâng cấp, phân loại căn cứ và vai trò theo [blueprint](../referen
    Bỏ qua liên kết tượng trưng khi duyệt, `docs/archive` và các thư mục trong `IGNORED_DIRS` của hai checker.
    Danh sách bỏ qua độc lập với `.gitignore`.
 2. Ở chế độ đầy đủ, kiểm tên và từng dòng thô theo mẫu bí mật, kể cả ví dụ mã. Với Markdown, giữ số dòng khi ẩn
-   khối mã, chú thích HTML và mã nội tuyến để đọc link và trạng thái. Mẫu phát hiện có giới hạn.
+   khối mã có hàng rào, khối HTML đơn giản bắt đầu bằng `pre` hoặc `code` sau tối đa ba dấu cách, chú thích HTML và mã nội tuyến để đọc link và trạng thái. Mẫu phát hiện có giới hạn.
    Không đưa giá trị lỗi, đích link hay payload vào chẩn đoán. Tên bị đánh dấu nguy hiểm hiện thành `[redacted]`.
 3. Kiểm đường dẫn cục bộ tương đối từ thư mục chứa tài liệu, hoặc từ gốc nếu bắt đầu bằng `/`.
-   Bỏ query và fragment trước khi giải mã phần trăm. Đích phải tồn tại, không vượt gốc hoặc đi qua symlink hay junction.
+   Với đích đặt trong ngoặc nhọn, thiếu dấu đóng hoặc có thêm dấu mở sẽ báo `BROKEN_LINK`. Bỏ query và fragment, xử lý dấu thoát một lần rồi giải mã phần trăm. Đích phải tồn tại, không vượt gốc hoặc đi qua symlink hay junction.
    Checker không xác thực anchor và URL ngoài. Khi đổi tiêu đề cần kiểm tra thủ công các liên kết tới mục đó.
 4. Marker trên dòng đầu AGENTS gốc chọn cấu trúc theo [blueprint](../references/rebuild-blueprint.md).
    V2 cảnh báo và vẫn kiểm nội dung, không áp bộ tệp bổ sung của v2.1. Giới hạn dòng chỉ lỗi khi vượt trần.
    Cầu nối CLAUDE được kiểm riêng trong bộ test của kho này.
-   V3.0 xét profile đầu tiên. Software giữ yêu cầu cấu trúc v2.1. Với profile chính khác, STATE tùy chọn nhưng nếu có vẫn phải hợp lệ. Thiếu link nguồn tới tệp có dung lượng lớn hơn 0 byte khác AGENTS trong phần văn bản thì báo `WORKSPACE_SOURCE`. Chỉ tính link nội tuyến đóng đủ trên cùng dòng hoặc tham chiếu đơn giản có cả nơi dùng lẫn định nghĩa. Loại ví dụ trong khối mã, dòng thụt như mã, liên kết về cùng tệp và nguồn Markdown trống hoặc chỉ có khoảng trắng đã gặp trong lần quét. Dùng nhận dạng tệp của hệ điều hành để đối chiếu. Với nguồn khác, kể cả tài liệu trong vùng bỏ qua, chỉ đối chiếu loại tệp, đường dẫn và dung lượng, không đọc thêm nội dung. Phép thử không xác nhận ý nghĩa, hiệu lực hay mọi cú pháp CommonMark.
+   V3.0 xét profile đầu tiên. Software giữ yêu cầu cấu trúc v2.1. Với profile chính khác, STATE tùy chọn nhưng nếu có vẫn phải hợp lệ. Thiếu link nguồn tới tệp có dung lượng lớn hơn 0 byte khác AGENTS trong phần văn bản thì báo `WORKSPACE_SOURCE`. Chỉ tính link nội tuyến đóng đủ trên cùng dòng hoặc tham chiếu đơn giản có cả nơi dùng lẫn định nghĩa. Loại ví dụ trong khối mã, dòng thụt như mã, liên kết về cùng tệp và nguồn Markdown trống hoặc chỉ có khoảng trắng hay ký tự Unicode thuộc nhóm `Cc` hoặc `Cf` đã gặp trong lần quét. Dùng nhận dạng tệp của hệ điều hành để đối chiếu. Với nguồn khác, kể cả tài liệu trong vùng bỏ qua, chỉ đối chiếu loại tệp, đường dẫn và dung lượng, không đọc thêm nội dung. Phép thử không xác nhận ý nghĩa, hiệu lực hay mọi cú pháp CommonMark.
    Ở v3.0, kiểm đầy đủ báo `TEMPLATE_FIELD` theo dòng trong AGENTS, STATE, CLAUDE ở gốc, `docs/spec.md`, `docs/README.md` và RFC thực. Hai checker mang danh sách ô mẫu nguyên văn để dùng riêng lẻ. Khi sửa mẫu, đồng bộ danh sách và chạy `test_all_active_prompts_detected`. Bỏ qua mẫu RFC, chú thích và ví dụ mã, ngoại trừ ô lệnh verify viết giữa dấu nháy ngược như mẫu. Không phát hiện mọi cách diễn đạt lại, trường bị bỏ hẳn hoặc dữ kiện điền sai. Cách liệt kê RFC và đánh giá rủi ro độc lập với phép kiểm này.
 5. Tìm RFC dưới `docs/rfc/` ở cả gói con, bỏ qua `README.md` và `_template.md`. Trong `docs/spec.md`, mỗi tiêu đề
    cấp ba thuộc mục RFC bắt đầu một chủ đề, tính cả dòng tiêu đề vào năm dòng đầu.
-   Trạng thái đọc không phân biệt hoa thường, xuất chữ hoa. Thiếu, trùng, sai hoặc đặt muộn đều lỗi `RFC_STATUS`.
+   Loại khai báo thụt bốn dấu cách hoặc có tab sau tối đa ba dấu cách. Vẫn tính theo số dòng vật lý. Trạng thái đọc không phân biệt hoa thường, xuất chữ hoa. Thiếu, trùng, sai hoặc đặt muộn đều lỗi `RFC_STATUS`.
    Khi dùng `--open-rfcs`, chỉ xét tệp RFC và spec, in vị trí cùng trạng thái mở. Đầu ra rỗng chỉ có ý nghĩa khi mã thoát là 0.
 
 ### Đối chiếu mức bảo vệ

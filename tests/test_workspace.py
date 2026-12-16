@@ -135,6 +135,61 @@ class WorkspaceTest(unittest.TestCase):
         self.put("other.md", "# Public")
         self.check(0, contains=("[PASS]",))
 
+    def test_invisible_characters_alone_cannot_supply_a_source_or_state(self):
+        self.put("AGENTS.md", header("knowledge") + "[Data](data.md)\n")
+        for invisible in ("\ufeff\ufeff\n", "\u0085", "\u00ad", " \u200b\u2060\t\x1f"):
+            with self.subTest(invisible=repr(invisible)):
+                self.put("data.md", invisible)
+                self.put("STATE.md", invisible)
+                self.check(1, contains=("WORKSPACE_SOURCE", "EMPTY_FILE STATE.md"))
+        self.put("data.md", "\u200bTie\u0302\u0301ng Vie\u0323\u0302t\n")
+        self.put("STATE.md", "0\n")
+        self.check(0)
+
+    def test_angle_links_and_references(self):
+        self.put("data(x).md", "OK")
+        for link in (r"[A](<data\(x\).md>)", r"[A](data\(x\).md)",
+                     "[A][ref]\n" + r"[ref]: <data\(x\).md>", "[A](<data%28x%29.md>)"):
+            with self.subTest(link=link):
+                self.put("AGENTS.md", header("knowledge") + link)
+                self.check(0)
+        for malformed in ("[A](<data(x).md)", "[ref]: <data(x).md", "[A](<<data(x).md>)"):
+            with self.subTest(malformed=malformed):
+                self.put("notes.md", malformed)
+                self.check(1, contains=("BROKEN_LINK notes.md:1",))
+        self.put("notes.md", "[A](<#part>) [web](<https://example.org/>)\n~~~\n[A](<bad.md)\n~~~\n")
+        self.check(0)
+
+    def test_indented_status_does_not_open_or_duplicate_an_rfc(self):
+        self.put("AGENTS.md", header("knowledge") + "[Data](data.md)\n")
+        self.put("data.md", "OK")
+        topics = (("docs/rfc/a.md", "# Topic\n", 2), ("docs/spec.md", "## RFC\n### Topic\n", 3))
+        for name, heading, number in topics:
+            for prefix in ("    ", "\t", "  \t"):
+                with self.subTest(name=name, prefix=prefix):
+                    example = "\n" + prefix + "Status: EXPLORING\n"
+                    self.put(name, heading + example)
+                    self.check(1, "--open-rfcs", contains=("RFC_STATUS",))
+                    self.check(1, contains=("RFC_STATUS",))
+                    self.put(name, heading + "Status: READY_TO_BUILD\n" + example)
+                    self.check(0, "--open-rfcs", line=f"{name}:{number} READY_TO_BUILD")
+                    self.check(0)
+            self.put(name, heading + "Status: REJECTED\n")
+
+    def test_html_examples_cannot_supply_a_status_or_workspace_source(self):
+        self.put("data.md", "Ready")
+        for open_tag, close_tag in (("<PRE class='sample'>", "</pre>"), ("  <code>", "</CODE>")):
+            with self.subTest(tag=open_tag):
+                body = f"{open_tag}\nStatus: EXPLORING\n[Example](data.md)\n{close_tag}\n"
+                self.put("AGENTS.md", header("knowledge") + body)
+                self.put("docs/rfc/a.md", body)
+                self.check(1, contains=("RFC_STATUS", "WORKSPACE_SOURCE"))
+                self.check(1, "--open-rfcs", contains=("RFC_STATUS",))
+                self.put("AGENTS.md", header("knowledge") + body + "[Actual](data.md)\n")
+                self.put("docs/rfc/a.md", body + "Status: READY_TO_BUILD\n")
+                self.check(0, "--open-rfcs", line="docs/rfc/a.md:5 READY_TO_BUILD")
+                self.check(0)
+
     def test_workspace_prompts_are_not_content(self):
         self.put("guide.md", "# Rules\n")
         base = header("knowledge") + "[Guide](guide.md)\n"

@@ -10,6 +10,20 @@ from pathlib import Path
 import re
 import stat
 import sys
+import unicodedata
+
+
+HTML_CODE = re.compile(r"<(pre|code)(?=\s|>|$)|</(pre|code)\s*>", re.I)
+
+
+def has_content(text):
+    return any(not ch.isspace() and unicodedata.category(ch) not in ("Cc", "Cf") for ch in text)
+
+
+def line_number(value):
+    if not re.fullmatch(r"[0-9]+", value):
+        raise ValueError
+    return int(value)
 
 
 class Parser(argparse.ArgumentParser):
@@ -40,7 +54,7 @@ def read_local(path):
         end = os.fstat(stream.fileno())
         if (info.st_size, info.st_mtime_ns) != (end.st_size, end.st_mtime_ns):
             raise ValueError
-    if not any(line.strip() for line in lines) or any("\x00" in line for line in lines):
+    if not any(map(has_content, lines)) or any("\x00" in line for line in lines):
         raise ValueError
     return info, lines
 
@@ -49,6 +63,8 @@ def facts(lines):
     """Use physical line numbers. Skip fenced examples, quotes and indented code."""
     fence = None
     in_comment = False
+    html = []
+    quoted = False
     for number, line in enumerate(lines, 1):
         if fence:
             if re.fullmatch(r" {0,3}" + fence + r"\s*", line):
@@ -61,12 +77,34 @@ def facts(lines):
                 if "<!--" in line.split("-->", 1)[1]:
                     raise ValueError
             continue
+        if html or (not line.startswith("    ") and HTML_CODE.match(line.lstrip(" "))):
+            for tag in HTML_CODE.finditer(line):
+                if tag[1]:
+                    html.append(tag[1].lower())
+                elif not html or html.pop() != tag[2].lower():
+                    raise ValueError
+            quoted = False
+            continue
         marker = re.match(r" {0,3}([\x60]{3,}|~{3,})", line)
         if marker:
+            quoted = False
             run = marker[1]
             fence = re.escape(run[0]) + "{%d,}" % len(run)
             continue
-        if not line.strip() or re.match(r" {4}| {0,3}\t", line) or line.lstrip().startswith(">"):
+        if not line.strip():
+            quoted = False
+            continue
+        if re.match(r" {4}| {0,3}\t", line):
+            continue
+        if line.lstrip().startswith(">"):
+            quoted = bool(line.lstrip()[1:].strip())
+            continue
+        # An unmarked continuation may still belong to the quoted paragraph.
+        if quoted:
+            if not re.match(r" {0,3}(?:#{1,6}(?:\s|$)|[-+*]\s|1[.)]\s|<!--)", line):
+                continue
+            quoted = False
+        if not has_content(line):
             continue
         if "<!--" in line:
             if line.count("<!--") != 1:
@@ -82,7 +120,7 @@ def facts(lines):
             key = cells[0].casefold()
             value = cells
         yield number, (key, value)
-    if fence or in_comment:
+    if fence or in_comment or html:
         raise ValueError
 
 
@@ -121,7 +159,7 @@ def main():
     parser = Parser(prog="review-facts.py", description=__doc__, allow_abbrev=False)
     parser.add_argument("--reference", type=Path, action="append", required=True)
     parser.add_argument("--current", type=Path, action="append", required=True)
-    parser.add_argument("--line", type=int, action="append", required=True,
+    parser.add_argument("--line", type=line_number, action="append", required=True,
                         help="1-based reference line, repeat for additional facts")
     try:
         args = parser.parse_args()
