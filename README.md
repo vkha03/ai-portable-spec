@@ -56,11 +56,23 @@ Ví dụ, một khóa học có thư viện tra cứu dùng chung có thể dùn
 
 ## Tiếp tục công việc sau Apply
 
+Với kế hoạch nhiều giai đoạn, agent lưu mục tiêu, điểm duyệt và việc còn thiếu khi được phép. Sau việc con, agent đối chiếu tiến độ từng chặng trước khi tiếp tục hoặc báo xong.
+
 Sau Apply, bạn có thể giao việc như thường lệ. AI kết hợp lịch sử chat còn liên quan với tài liệu gốc và chỉ nạp sâu phần cần cho công việc. Khi được phép ghi, AI cập nhật quyết định, lý do và việc dở ngay tại nguồn. Bạn không cần gọi lại skill cho từng câu hỏi.
 
 **Mặc định AI có thể tìm và đọc toàn workspace được giao**, kể cả tệp chưa có trong mục lục và tệp ngoài Git. Giới hạn của người dùng, quy định còn hiệu lực và quyền hệ thống vẫn áp dụng. Quyền đọc, sửa, xuất dữ liệu và gửi cho người khác được xét riêng.
 
 Ví dụ, một bộ kiểm hồ sơ chỉ xét sáu tệp. Khi bạn hỏi hạn nộp, AI vẫn cần tìm thông báo mới của trường ngoài sáu tệp đó nếu được phép. Nếu thông báo mới chỉ là dự thảo, AI phải phân biệt nó với quy định đã có hiệu lực.
+
+### Ngừng dùng hoặc khôi phục tài liệu
+
+Bạn có thể yêu cầu bằng lời ngay trong workspace.
+
+- “Xem trước rollback AI-Portable, chỉ đọc. Cho biết phần nào sẽ được giữ.”
+- “Ngừng dùng AI-Portable ở workspace này. Gỡ hướng dẫn tự động, giữ tài liệu.”
+- “Khôi phục tài liệu về trước lần Apply đầu tiên. Giữ sửa đổi của tôi, bỏ qua và báo mục xung đột.”
+
+Đây là [quy trình do agent thực hiện](references/rollback.md), không có lệnh CLI tự xóa. Kho cũ thiếu bản trước hoặc sau Apply có thể chỉ gỡ được một phần. Gỡ skill khỏi máy không tự sửa các workspace.
 
 ### Thử trong phiên mới
 

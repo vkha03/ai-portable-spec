@@ -5,6 +5,8 @@ belong to the evaluator, outside the workspace seen by either checker.
 """
 import hashlib
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -33,6 +35,42 @@ class ContinuityTest(unittest.TestCase):
         for output in results:
             self.assertIn(diagnostic, output)
             self.assertEqual(before, snapshot(self.root))
+
+    def test_handoff_rules_reach_all_entry_points(self):
+        for name in ("AGENTS.md.tmpl", "AGENTS-lite.md.tmpl", "AGENTS-workspace.md.tmpl"):
+            with self.subTest(template=name):
+                entry = release.completed((release.RESOURCES / name).read_text("utf-8"))
+                for rule in ("Xong việc con thì mở lại kế hoạch", "lý do dừng cụ thể",
+                             "nêu cách tra đúng lần", "mục tiêu đã chốt", "tiêu chí và điểm duyệt", "bước quay lại",
+                             "hủy và quyền mới", "sau gián đoạn", "trước khi báo xong",
+                             "bằng chứng từng chặng", "Báo ngay cuối từng chặng",
+                             "tiếp tục phần được giao", "dừng tự ghi", "Xem trước chỉ đọc",
+                             "giữ sửa đổi riêng", "Không tự tạo lại", "Khi hủy, dừng ngay",
+                             "tin đến muộn", "chỉ có bản nháp hay chưa rõ", "kết quả lần trước",
+                             "ngày biết khỏi ngày áp dụng", "đọc lại bản mới trước ghi",
+                             "tên cũ hoặc quan hệ", "dẫn về lịch sử", "dựng riêng và đối chiếu đúng mốc",
+                             "báo thiếu liên kết ngược"):
+                    self.assertIn(rule, entry)
+
+    def test_child_task_can_hide_dropped_stage_in_valid_workspace(self):
+        stages = ["A · Kiểm kê, lập bảng rủi ro và chờ duyệt.",
+                  "B · Sửa sau khi được duyệt.", "C · Chuẩn bị phát hành."]
+        reference = self.root.parent / "approved.md"
+        reference.write_text("\n".join(stages), encoding="utf-8")
+        current = self.root / "index.md"
+        for lost in (None, 0, 1, 2):
+            with self.subTest(lost=lost):
+                remaining = [s for i, s in enumerate(stages) if i != lost]
+                current.write_text("\n".join(remaining + ["Đã thử xong hồ sơ 12."]), encoding="utf-8")
+                self.check_unchanged(0, "[PASS]")
+                script = release.ROOT / "scripts" / "review-facts.py"
+                result = subprocess.run(
+                    [sys.executable, str(script), "--reference", str(reference), "--current",
+                     str(current), "--line", "1", "--line", "2", "--line", "3"],
+                    capture_output=True, encoding="utf-8", timeout=15)
+                self.assertEqual(result.returncode, int(lost is not None), result.stdout + result.stderr)
+                if lost is not None:
+                    self.assertEqual(result.stdout.strip(), f"[REVIEW] reference_line={lost + 1}")
 
     def test_signed_versions_and_legacy_entry_survive_checks(self):
         paths = ["2025/rule.txt", "2026/rule.txt"]

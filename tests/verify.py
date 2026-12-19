@@ -240,6 +240,17 @@ class CheckDocs(unittest.TestCase):
         self.write("guide.md", "[outside](../outside.md)\n[encoded](%2e%2e/outside.md)")
         self.check(1, "BROKEN_LINK", "guide.md:1", "guide.md:2")
 
+    @unittest.skipUnless(os.name == "nt", "Windows junction")
+    def test_windows_junction(self):
+        outside = self.base / "outside"
+        outside.mkdir()
+        (outside / "sample.md").write_text(TOKEN, encoding="utf-8")
+        subprocess.run(["cmd.exe", "/d", "/c", "mklink", "/J", "alias", r"..\outside"],
+                       cwd=self.root, check=True, capture_output=True)
+        self.check()
+        self.write("guide.md", "[dir](alias/sample.md)")
+        self.check(1, "BROKEN_LINK", "guide.md:1", absent=("SECRET",))
+
     def test_symlinks(self):
         outside = self.base / "external"
         outside.mkdir()

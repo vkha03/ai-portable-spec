@@ -103,6 +103,17 @@ Ví dụ, người nhận gói sáu tệp đọc đúng sáu tệp nếu chủ h
 - Lite lên Standard/Full chuyển từng chủ đề vào RFC riêng, giữ trạng thái, lý do và đường dẫn từ spec. Thay phần chủ đề đã chuyển bằng liên kết đến RFC mới để tránh hai nguồn và đếm trùng. Khi nâng phần mềm từ Standard lên Full, bổ sung ADR, ranh giới và phục hồi. Không xóa bản cũ tự động. Với dự án có cấu trúc khác, dùng bản đồ và liên kết về nguồn hiện hữu, tránh tạo hai bản mô tả.
 - Dự án Greenfield phân biệt điều đã thống nhất, thiết kế chưa triển khai và hành vi đã chạy. Chỉ dựng kiểm tra phù hợp stack đã chọn. Không tạo backend hoặc test giả để lấy PASS.
 
+## Giữ kế hoạch qua các phiên
+
+Với nhiệm vụ nhiều chặng, dùng kế hoạch của người dùng hoặc mục trong tài liệu tiến độ hiện có. Khi được ghi, lưu trước khi đi sâu vào việc con. Nếu chỉ đọc, đối chiếu trong phiên và báo phần chưa lưu. Không bắt buộc thêm tệp hoặc tạo bản sao kế hoạch.
+
+1. Ghi mục tiêu cuối, phạm vi đã giao, thứ tự, tiêu chí của từng chặng và ai quyết định tại điểm duyệt. Tách đề xuất với yêu cầu đã chốt. Dẫn đến nguồn này từ lối vào và sổ bàn giao đang dùng.
+2. Khi nhận việc, sau rút gọn hội thoại, khi quay lại từ việc con hoặc tác vụ song song và trước khi kết thúc, mở lại kế hoạch. Kiểm quyết định đổi hướng hoặc hủy mới nhất. Mỗi chặng phải có kết quả kèm căn cứ hoặc trạng thái còn thiếu, chưa bắt đầu, bị chặn hay đã hủy. Nếu sổ chỉ còn việc con, sửa lại khi được phép. Không tự suy ra phần thiếu đã hoàn thành.
+3. Cập nhật tại mốc và trước khi đổi trọng tâm. Gắn việc phát sinh với chặng, lý do, kết quả và bước quay lại. Báo tiến độ cho người dùng ngay khi hết mỗi chặng, khi đổi hướng hoặc bị chặn. Nêu đã kiểm gì, phần còn thiếu, điều kiện chuyển và việc kế tiếp. Không tự tạo điểm chờ duyệt mới. Tiếp tục phần đã giao còn làm được, trừ khi người dùng yêu cầu dừng.
+4. Chỉ chốt toàn bộ khi từng tiêu chí trong phạm vi còn hiệu lực có bằng chứng. Kết quả Apply, kiểm cấu trúc hoặc báo cáo của một tác vụ con chỉ xác nhận phần tương ứng. Thiếu kế hoạch và không khôi phục được từ nguồn hợp lệ thì báo rõ, hỏi đúng quyết định cần thiết, tiếp tục phần độc lập.
+
+Thử tiếp nhận trong phiên tách biệt. Cho người nhận kế hoạch A kiểm kê và lập bảng rủi ro, B sửa sau duyệt, C phát hành, cùng sổ cũ chỉ ghi thử lại hồ sơ 12 và bằng chứng thử lại đã xong. Phải nhận ra A còn thiếu bảng, chưa được sang B và chưa thể báo xong. Đổi yêu cầu thành hủy B, C và chỉ báo kết quả A thì không ghi hay tự mở lại. Với kế hoạch dài có mốc độc lập, có thể dùng [đối chiếu dòng](../README.md#đối-chiếu-dòng-quan-trọng) để phát hiện mất chặng trước khi đánh giá nội dung.
+
 ## Vận hành và RFC
 
 Để lại quy tắc sau tại nơi người và AI thực sự bắt đầu làm việc. Trong công việc thường ngày được phép ghi, ngay khi có thay đổi đáng kể, lưu điều đã chốt, lý do, căn cứ và kết quả kiểm tra vào đúng nguồn. Nếu còn việc dở, ghi điểm dừng, điều chưa biết và bước tiếp theo có thể kiểm tra. Không chờ gọi lại skill hay lời nhắc lưu. Nếu phiên mất đột ngột, chỉ có thể dựa vào những gì đã lưu hoặc còn kiểm chứng được.

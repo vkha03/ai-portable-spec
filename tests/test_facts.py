@@ -144,6 +144,16 @@ class FactReviewTest(unittest.TestCase):
         self.target.write_bytes(("<!--\n" + TEXT).encode())
         self.invoke(2, 1)
 
+    @unittest.skipUnless(os.name == "nt", "Windows junction")
+    def test_windows_junction(self):
+        self.ref.write_bytes(TEXT.encode())
+        self.target.write_bytes(TEXT.encode())
+        alias = self.ref.parent.parent / "alias"
+        subprocess.run(["cmd.exe", "/d", "/c", "mklink", "/J", "alias", PRIVATE],
+                       cwd=alias.parent, check=True, capture_output=True)
+        self.invoke(2, 1, reference=alias / self.ref.name)
+        self.invoke(2, 1, current=alias / self.target.name)
+
     def test_rejects_file_and_parent_symlinks(self):
         self.ref.write_bytes(TEXT.encode())
         self.target.write_bytes(TEXT.encode())

@@ -1,5 +1,13 @@
 # Lịch sử thay đổi
 
+## Chưa phát hành
+
+- Thêm CLI tùy chọn kiểm tiến độ và dựng bản phục hồi ngoài workspace.
+
+- Bổ sung xem trước rollback, ngừng tự áp dụng hướng dẫn và phục hồi có đối chiếu theo từng workspace.
+
+- Giữ kế hoạch nhiều chặng khi bàn giao, báo từng mốc và kiểm lại điều kiện hoàn thành sau việc con. Cập nhật cả mẫu phần mềm và workspace khác.
+
 ## 3.1.1 · 2026-12-16
 
 - Viết lại README với lệnh dùng nhanh, cách cài và nâng cấp, ví dụ cho năm loại workspace và cách thử tiếp nhận khi mất chat.
