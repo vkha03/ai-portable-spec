@@ -22,7 +22,7 @@ class ContinuityTest(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name) / "Hồ sơ"
+        self.root = Path(temporary.name).resolve() / "Hồ sơ"
         self.root.mkdir()
         template = (release.RESOURCES / "AGENTS-workspace.md.tmpl").read_text(encoding="utf-8")
         entry = (release.completed(template).replace("<tier>", "standard")
@@ -41,7 +41,7 @@ class ContinuityTest(unittest.TestCase):
             with self.subTest(template=name):
                 entry = release.completed((release.RESOURCES / name).read_text("utf-8"))
                 for rule in ("Xong việc con thì mở lại kế hoạch", "lý do dừng cụ thể",
-                             "nêu cách tra đúng lần", "mục tiêu đã chốt", "tiêu chí và điểm duyệt", "bước quay lại",
+                             "Khi báo tiến độ chưa rõ, nêu cách tra đúng lần", "mục tiêu đã chốt", "tiêu chí và điểm duyệt", "bước quay lại",
                              "hủy và quyền mới", "sau gián đoạn", "trước khi báo xong",
                              "bằng chứng từng chặng", "Báo ngay cuối từng chặng",
                              "tiếp tục phần được giao", "dừng tự ghi", "Xem trước chỉ đọc",
