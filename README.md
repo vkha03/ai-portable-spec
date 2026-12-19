@@ -8,14 +8,14 @@ Skill `ai-portable-repo` giúp bạn tổ chức tài liệu đang dùng thành 
 
 Dùng cho dự án phần mềm, khóa học, bộ tài liệu, kho lưu trữ và hồ sơ vụ việc, kể cả khi thư mục không có Git.
 
-[**Tải v3.1.1**](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.1.1) · [Cài đặt](#cài-và-nâng-cấp) · [Dùng trong Codex](#dùng-trong-codex) · [Thử bàn giao](#tiếp-tục-công-việc-sau-apply) · [Công cụ kiểm tra](#check-docs) · [Lịch sử thay đổi](CHANGELOG.md)
+[**Tải bản ổn định v3.2.0**](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.2.0) · [Cài đặt](#cài-và-nâng-cấp) · [Dùng trong Codex](#dùng-trong-codex) · [Thử bàn giao](#tiếp-tục-công-việc-sau-apply) · [Công cụ kiểm tra](#check-docs) · [Lịch sử thay đổi](CHANGELOG.md)
 
 ## Dùng trong Codex
 
 Nếu đã cài skill, hãy mở **thư mục bạn muốn bàn giao** trong Codex và gửi yêu cầu sau trong chat.
 
 ```text
-$ai-portable-repo Apply v3.1 cho workspace hiện tại. Tự khảo sát toàn diện, nâng cấp nếu đã có phiên bản cũ, triển khai và kiểm chứng đầy đủ theo skill.
+$ai-portable-repo Apply v3.2 cho workspace hiện tại. Tự khảo sát toàn diện, nâng cấp nếu đã có phiên bản cũ, triển khai và kiểm chứng đầy đủ theo skill.
 ```
 
 Dùng cùng yêu cầu cho workspace mới và workspace đã có khung. Nếu có vùng chỉ đọc, giới hạn người nhận hoặc tài liệu không được phép xuất, hãy nêu rõ trong yêu cầu.
@@ -27,6 +27,10 @@ Dùng cùng yêu cầu cho workspace mới và workspace đã có khung. Nếu c
 | Triển khai | `$ai-portable-repo Apply workspace này.` | Cập nhật tài liệu trong phạm vi được ghi, thử bàn giao và báo kết quả. |
 
 `Audit` và `Plan` chỉ đọc, không chạy thử hay ghi tệp. Với `Apply`, AI thực hiện [quy trình trong SKILL.md](SKILL.md). Các lệnh ở phần [Check-docs](#check-docs) chỉ kiểm tra.
+
+### Phân biệt skill và tài liệu của dự án
+
+`SKILL.md`, `references/`, `resources/` và `scripts/` thuộc sản phẩm. Khi Apply, AI điền mẫu trong `resources/` bằng thông tin của workspace đích. `AGENTS.md`, `STATE.md`, `CLAUDE.md` và `docs/` tại gốc kho phát triển phục vụ chính kho đó. Không sao chép các tệp quản lý này vào dự án khác.
 
 ### Sau khi triển khai
 
@@ -52,15 +56,27 @@ Ví dụ, một khóa học có thư viện tra cứu dùng chung có thể dùn
 <!-- ai-portable-spec: v3.0 | tier: standard | profiles: learning,knowledge -->
 ```
 
-**Skill 3.1.1 vẫn dùng marker `v3.0`.** Marker mô tả định dạng workspace. Không đổi thành `v3.1`. Profile đầu tiên quyết định cấu trúc gốc. Danh sách không có khoảng trắng hoặc tên lặp. Mức bảo vệ (`tier`) phụ thuộc vào [rủi ro thực tế](#đánh-giá-lại-mức-yêu-cầu).
+**Skill 3.2.0 vẫn dùng marker `v3.0`.** Marker mô tả định dạng workspace. Không thay marker bằng số phiên bản skill. Profile đầu tiên quyết định cấu trúc gốc. Danh sách không có khoảng trắng hoặc tên lặp. Mức bảo vệ (`tier`) phụ thuộc vào [rủi ro thực tế](#đánh-giá-lại-mức-yêu-cầu).
 
 ## Tiếp tục công việc sau Apply
+
+Với kế hoạch nhiều giai đoạn, agent lưu mục tiêu, điểm duyệt và việc còn thiếu khi được phép. Sau việc con, agent đối chiếu tiến độ từng chặng trước khi tiếp tục hoặc báo xong.
 
 Sau Apply, bạn có thể giao việc như thường lệ. AI kết hợp lịch sử chat còn liên quan với tài liệu gốc và chỉ nạp sâu phần cần cho công việc. Khi được phép ghi, AI cập nhật quyết định, lý do và việc dở ngay tại nguồn. Bạn không cần gọi lại skill cho từng câu hỏi.
 
 **Mặc định AI có thể tìm và đọc toàn workspace được giao**, kể cả tệp chưa có trong mục lục và tệp ngoài Git. Giới hạn của người dùng, quy định còn hiệu lực và quyền hệ thống vẫn áp dụng. Quyền đọc, sửa, xuất dữ liệu và gửi cho người khác được xét riêng.
 
 Ví dụ, một bộ kiểm hồ sơ chỉ xét sáu tệp. Khi bạn hỏi hạn nộp, AI vẫn cần tìm thông báo mới của trường ngoài sáu tệp đó nếu được phép. Nếu thông báo mới chỉ là dự thảo, AI phải phân biệt nó với quy định đã có hiệu lực.
+
+### Ngừng dùng hoặc khôi phục tài liệu
+
+Bạn có thể yêu cầu bằng lời ngay trong workspace.
+
+- “Xem trước rollback AI-Portable, chỉ đọc. Cho biết phần nào sẽ được giữ.”
+- “Ngừng dùng AI-Portable ở workspace này. Gỡ hướng dẫn tự động, giữ tài liệu.”
+- “Khôi phục tài liệu về trước lần Apply đầu tiên. Giữ sửa đổi của tôi, bỏ qua và báo mục xung đột.”
+
+Đây là [quy trình do agent thực hiện](references/rollback.md), không có lệnh CLI tự xóa. Kho cũ thiếu bản trước hoặc sau Apply có thể chỉ gỡ được một phần. Gỡ skill khỏi máy không tự sửa các workspace.
 
 ### Thử trong phiên mới
 
@@ -83,24 +99,26 @@ Skill không tự sao lưu, đồng bộ tài khoản hay lưu lại một phiê
 
 ### Cài từ bản phát hành
 
-1. Tải [ai-portable-repo-v3.1.1.zip](https://github.com/vkha03/ai-portable-spec/releases/download/v3.1.1/ai-portable-repo-v3.1.1.zip) và [SHA256SUMS](https://github.com/vkha03/ai-portable-spec/releases/download/v3.1.1/SHA256SUMS). So SHA-256 của ZIP với mốc tin cậy trước khi giải nén. Trên PowerShell, chạy `Get-FileHash .\ai-portable-repo-v3.1.1.zip -Algorithm SHA256` trong thư mục tải xuống.
+Gói cài đặt chứa 20 tệp, gồm skill, hướng dẫn, mẫu và công cụ. Mã nguồn theo tag có thêm tài liệu phát triển, kiểm thử và cấu hình CI.
+
+1. Tải [ai-portable-repo-v3.2.0.zip](https://github.com/vkha03/ai-portable-spec/releases/download/v3.2.0/ai-portable-repo-v3.2.0.zip) và [SHA256SUMS](https://github.com/vkha03/ai-portable-spec/releases/download/v3.2.0/SHA256SUMS). So SHA-256 của ZIP với mốc tin cậy trước khi giải nén. Trên PowerShell, chạy `Get-FileHash .\ai-portable-repo-v3.2.0.zip -Algorithm SHA256` trong thư mục tải xuống.
 2. Giải nén vào thư mục tạm. Đặt thư mục `ai-portable-repo` vào `~/.agents/skills/` nếu đích còn trống. Kiểm tra đường dẫn cuối là `~/.agents/skills/ai-portable-repo/SKILL.md`.
 3. Mở phiên Codex mới. Kiểm tra `metadata.version` trong `SKILL.md` và thử `$ai-portable-repo Audit workspace này.` trên một thư mục được phép đọc.
 
 ### Cài bằng Git
 
-Nếu chọn Git, chạy **một** trong hai lệnh sau với thư mục đích chưa tồn tại. Ví dụ ghim bản [v3.1.1](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.1.1).
+Nếu chọn Git, chạy **một** trong hai lệnh sau với thư mục đích chưa tồn tại. Ví dụ ghim bản [v3.2.0](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.2.0).
 
 **PowerShell**
 
 ```powershell
-git clone --branch v3.1.1 https://github.com/vkha03/ai-portable-spec.git "$env:USERPROFILE\.agents\skills\ai-portable-repo"
+git clone --branch v3.2.0 https://github.com/vkha03/ai-portable-spec.git "$env:USERPROFILE\.agents\skills\ai-portable-repo"
 ```
 
 **macOS hoặc Linux**
 
 ```sh
-git clone --branch v3.1.1 https://github.com/vkha03/ai-portable-spec.git "$HOME/.agents/skills/ai-portable-repo"
+git clone --branch v3.2.0 https://github.com/vkha03/ai-portable-spec.git "$HOME/.agents/skills/ai-portable-repo"
 ```
 
 ### Đã có bản cũ
@@ -108,6 +126,10 @@ git clone --branch v3.1.1 https://github.com/vkha03/ai-portable-spec.git "$HOME/
 Kiểm tra đường dẫn Codex thực sự nạp và đích của liên kết thư mục nếu có. Nếu thư mục skill trỏ tới kho phát triển, Codex có thể thấy cả thay đổi chưa commit. Giữ một bản đang bật, tránh cài trùng trong `~/.codex/skills/`.
 
 Sao lưu tùy chỉnh, đối chiếu với [bản phát hành](https://github.com/vkha03/ai-portable-spec/releases) rồi hợp nhất phần cần nâng cấp. Mở từng workspace đích, dùng `Audit` nếu cần xem hiện trạng, sau đó `Apply` và thử tiếp nhận. Với workspace đã có marker `v3.0`, vẫn cần rà hướng dẫn, nguồn và việc dở.
+
+## Kiểm tiến độ và chuẩn bị phục hồi
+
+[Guard](references/guard.md) là công cụ thử nghiệm tùy chọn dùng Python 3.10+. Lệnh `check` đối chiếu các chặng đã khai báo với bằng chứng và báo cáo. Lệnh `snapshot` lưu các tệp đã chọn ở nơi riêng. Lệnh `rollback` mặc định chỉ xem trước và có thể dựng bản sao ở thư mục mới. Xem [cách xử lý xung đột](references/rollback.md) trước khi gỡ. Không có hook nào tự bật khi cài skill.
 
 ## Check-docs
 
@@ -230,4 +252,4 @@ python tests/run.py
 
 Bộ kiểm thử dựng workspace tạm, chạy cả hai checker, kiểm mẫu, cảnh báo Git và lối vào `CLAUDE.md`. [CI](.github/workflows/verify.yml) chạy cùng lệnh cuối. Đọc cả cảnh báo và ca bỏ qua. Kiểm cấu trúc đạt vẫn cần [thử bàn giao và phục hồi](references/blind-rebuild-audit.md).
 
-[Mốc phát hành 3.1.1](docs/as-built.md#mốc-phát-hành-311) · [Kiểm định 3.0.0](docs/release-validation.md) · [Kế hoạch ban đầu](docs/workspace-v3.md)
+[Mốc phát hành 3.2.0](docs/as-built.md#mốc-phát-hành-320) · [Kiểm định 3.0.0](docs/release-validation.md) · [Kế hoạch ban đầu](docs/workspace-v3.md)

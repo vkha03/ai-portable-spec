@@ -1,5 +1,17 @@
 # Lịch sử thay đổi
 
+## 3.2.0 · 2026-12-19
+
+- Phân biệt nguồn chung, dẫn vòng và mốc hiệu lực. Giữ việc chờ khi xem tiến độ. Tách tài liệu quản lý kho khỏi mẫu dùng khi Apply.
+
+- Thêm CLI tùy chọn kiểm tiến độ và dựng bản phục hồi ngoài workspace.
+
+- Bổ sung xem trước rollback, ngừng tự áp dụng hướng dẫn và phục hồi có đối chiếu theo từng workspace.
+
+- Giữ kế hoạch nhiều chặng khi bàn giao, báo từng mốc và kiểm lại điều kiện hoàn thành sau việc con. Cập nhật cả mẫu phần mềm và workspace khác.
+
+- Giữ marker `v3.0`. Gói cài đặt chỉ chứa 20 tệp sử dụng trực tiếp. Lấy mã nguồn theo tag để chạy bộ kiểm thử và dựng lại ZIP.
+
 ## 3.1.1 · 2026-12-16
 
 - Viết lại README với lệnh dùng nhanh, cách cài và nâng cấp, ví dụ cho năm loại workspace và cách thử tiếp nhận khi mất chat.

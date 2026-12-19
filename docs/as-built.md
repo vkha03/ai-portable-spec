@@ -15,7 +15,7 @@ Các CLI kiểm tra đầu vào cục bộ. Chúng không tự cài skill, sửa
 | [review-changes.py](../scripts/review-changes.py) | Chạy Git cục bộ, so tập đường dẫn thay đổi với từng ánh xạ As-Built. [Cách gọi và mã cảnh báo](../README.md#rà-soát-khi-mã-thay-đổi). |
 | [tests/run.py](../tests/run.py) | Dùng unittest tìm `verify.py` và `test_*.py`. Tổng hợp kết quả, trả 0 khi thành công, 1 nếu suite báo lỗi hoặc thất bại. Ca bị bỏ qua được báo riêng. |
 
-Bản 3.1.1 của skill giữ định dạng workspace v3.0. Kho phân phối dùng profile software. Mức Standard phù hợp vì cần giữ ổn định ba chế độ làm việc,
+Bản 3.2.0 của skill giữ định dạng workspace v3.0. Kho phân phối dùng profile software. Mức Standard phù hợp vì cần giữ ổn định ba chế độ làm việc,
 hai bản checker và hợp đồng rà soát Git. Không có giao diện đồ họa, dịch vụ mạng, cơ sở dữ liệu,
 tài khoản ứng dụng, dữ liệu production hay quy trình migration trong gói này.
 
@@ -97,6 +97,14 @@ Mỗi dòng ghi điều kiện ban đầu, thao tác và kết quả quan sát �
 | Kho Lite có ví dụ về thanh toán | Đối chiếu `low,volume`, `unknown` và `money` khi điều kiện thay đổi | Lần lượt KEEP, REVIEW, UPGRADE. Không ghi lại nguồn hay tự xác nhận bằng chứng. | [WorkspaceTest](../tests/test_workspace.py) |
 | Bản phân phối và tài liệu gốc | Chạy lệnh kiểm chứng chung | Khớp phiên bản, kiểm link bản phân phối, hai checker trả 0 trên kho thực, cầu nối nhắc cả hai tệp đầu phiên. | [ReleaseTest](../tests/test_release.py) và [HandoffTest](../tests/test_handoff.py) |
 
+## Mốc phát hành 3.2.0
+
+Ba mẫu AGENTS giữ mục tiêu, mốc duyệt và bước quay lại sau việc con. Sau gián đoạn, kiểm lại yêu cầu, quyền và bằng chứng từng chặng. [Kiểm thử bàn giao](../tests/test_continuity.py) đối chiếu cả trường hợp mất một chặng mà checker cấu trúc vẫn đạt.
+
+[Rollback](../references/rollback.md) hỗ trợ xem trước và gỡ theo phạm vi được phép. [Guard](../references/guard.md) kiểm tiến độ, hỗ trợ sự kiện Stop và dựng bản sao bên ngoài workspace. [Kiểm thử Guard](../tests/test_guard.py) và [phục hồi](../tests/test_rollback.py) dùng dữ liệu giả. Chưa tự động bật hook hay thay đổi bản cài.
+
+Từ checkout sạch của [v3.2.0](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.2.0), chạy `python -B tests/run.py`, sau đó `python -B tests/test_candidate.py dist` với thư mục đích chưa tồn tại. So từng byte của ZIP và SHA256SUMS với bản phát hành. [Trình đóng gói](../tests/test_candidate.py) chuẩn hóa LF, chỉ đưa vào 20 tệp sử dụng trực tiếp và bỏ các liên kết cần kho phát triển. [CI theo tag](https://github.com/vkha03/ai-portable-spec/actions/workflows/verify.yml?query=branch%3Av3.2.0) chạy trên Ubuntu, Windows và macOS Intel.
+
 ## Mốc phát hành 3.1.1
 
 Bản [v3.1.1](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.1.1) cập nhật [hướng dẫn sử dụng](../README.md) và cách tiếp nhận kho khi thiếu lịch sử chat. Giữ marker `v3.0`, quy trình Apply 3.1, mẫu cho workspace đích và hợp đồng CLI.
@@ -114,7 +122,7 @@ Ngày 16/12/2026, [v3.1.0](https://github.com/vkha03/ai-portable-spec/releases/t
 ## Vận hành và phục hồi
 
 1. Theo [AGENTS](../AGENTS.md) để xác định quyền. Đối chiếu [STATE](../STATE.md), [CHANGELOG](../CHANGELOG.md), tag cần dùng và lịch sử nếu còn.
-   Khi đủ quyền, dùng `git diff v3.1.1 --stat` cho tệp đã theo dõi và `git status --short --branch -uall` cho trạng thái hiện tại. Kiểm riêng tệp bị bỏ qua. Thiếu Git thì so với danh mục và bản lưu đúng mốc.
+   Khi đủ quyền, dùng `git diff v3.2.0 --stat` cho tệp đã theo dõi và `git status --short --branch -uall` cho trạng thái hiện tại. Kiểm riêng tệp bị bỏ qua. Thiếu Git thì so với danh mục và bản lưu đúng mốc.
    Đọc đề xuất mở để hiểu việc dở. Xác định chức năng đã phát hành bằng mã, test và bằng chứng cùng phiên bản. Với đề xuất về tiếp nối, so từng tiêu chí với [quy trình 3.1](#tiếp-nối-công-việc-từ-bản-31) và [ca kiểm thử](../tests/test_continuity.py). Trạng thái thảo luận chưa xác nhận hay bác bỏ phần đã phát hành.
 2. Khi mất thư mục làm việc, lấy bản sao tin cậy cùng phiên bản vào thư mục riêng. Giữ cả tệp ẩn, tài liệu gốc,
    `docs/`, `references/`, `resources/`, `scripts/`, `tests/` và `.github/workflows/verify.yml`.
