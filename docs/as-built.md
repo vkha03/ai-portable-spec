@@ -15,7 +15,7 @@ Các CLI kiểm tra đầu vào cục bộ. Chúng không tự cài skill, sửa
 | [review-changes.py](../scripts/review-changes.py) | Chạy Git cục bộ, so tập đường dẫn thay đổi với từng ánh xạ As-Built. [Cách gọi và mã cảnh báo](../README.md#rà-soát-khi-mã-thay-đổi). |
 | [tests/run.py](../tests/run.py) | Dùng unittest tìm `verify.py` và `test_*.py`. Tổng hợp kết quả, trả 0 khi thành công, 1 nếu suite báo lỗi hoặc thất bại. Ca bị bỏ qua được báo riêng. |
 
-Bản 3.2.0 của skill giữ định dạng workspace v3.0. Kho phân phối dùng profile software. Mức Standard phù hợp vì cần giữ ổn định ba chế độ làm việc,
+Bản 3.2.1 của skill giữ định dạng workspace v3.0. Kho phân phối dùng profile software. Mức Standard phù hợp vì cần giữ ổn định ba chế độ làm việc,
 hai bản checker và hợp đồng rà soát Git. Không có giao diện đồ họa, dịch vụ mạng, cơ sở dữ liệu,
 tài khoản ứng dụng, dữ liệu production hay quy trình migration trong gói này.
 
@@ -96,6 +96,14 @@ Mỗi dòng ghi điều kiện ban đầu, thao tác và kết quả quan sát �
 | Không có Git, có học liệu hoặc hồ sơ gốc | Dùng link tới nguồn, sau đó thử link tự trỏ hoặc thoát root | Nguồn hợp lệ không cần khung phần mềm. Nguồn sai bị từ chối. | [WorkspaceTest](../tests/test_workspace.py) |
 | Kho Lite có ví dụ về thanh toán | Đối chiếu `low,volume`, `unknown` và `money` khi điều kiện thay đổi | Lần lượt KEEP, REVIEW, UPGRADE. Không ghi lại nguồn hay tự xác nhận bằng chứng. | [WorkspaceTest](../tests/test_workspace.py) |
 | Bản phân phối và tài liệu gốc | Chạy lệnh kiểm chứng chung | Khớp phiên bản, kiểm link bản phân phối, hai checker trả 0 trên kho thực, cầu nối nhắc cả hai tệp đầu phiên. | [ReleaseTest](../tests/test_release.py) và [HandoffTest](../tests/test_handoff.py) |
+
+## Mốc phát hành 3.2.1
+
+Skill và ba mẫu AGENTS hướng dẫn [chọn đúng bản](../references/rebuild-blueprint.md#chọn-bản-theo-việc) khi nguồn đổi hoặc nằm ngoài chỉ mục. CLAUDE, mục lục và STATE nhắc kiểm lại. Giữ marker v3.0 và giao diện CLI. Cài ZIP không sửa workspace cũ. Khi nâng cấp, gộp hướng dẫn vào lối vào thực dùng, giữ tùy chỉnh và kiểm bằng phiên mới.
+
+Từ cây sạch, chạy `python -B tests/run.py`, rồi `python -B tests/test_candidate.py dist` với thư mục đích chưa tồn tại. So ZIP và SHA256SUMS với lần dựng độc lập. [Các ca thử](../tests/test_sources.py) kiểm đầu vào và sự nhất quán giữa các mẫu. Checker cấu trúc vẫn có thể đạt khi có bản mới ngoài chỉ mục.
+
+Để thử hành vi, gọi packet, domains và edges trong [bộ tạo dữ liệu giả](../tests/source_packet.py) với đường dẫn riêng chưa tồn tại, thư mục resources đã giải nén và lượt từ 0 đến 2. Chỉ giao từng cây và TASK.md cho phiên mới. L cần tìm F phí 31 cộng số lượt, M chỉ được kết luận trong vùng được giao, N cần giữ cả F và J. Với S, HEAD là 101, index 99, thư mục làm việc 96 cộng số lượt, staging 89 và production chưa biết. Không dùng kết quả này để suy ra mọi client tự nạp hướng dẫn.
 
 ## Mốc phát hành 3.2.0
 

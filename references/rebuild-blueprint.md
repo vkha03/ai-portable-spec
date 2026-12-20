@@ -91,6 +91,25 @@ Từ yêu cầu hiện hành và quy định có thẩm quyền đã có trong p
 
 Ví dụ, người nhận gói sáu tệp đọc đúng sáu tệp nếu chủ hồ sơ quy định như vậy. Khi làm việc cho chủ hồ sơ đã được cấp toàn bộ vùng học vụ, tra cả phụ lục chưa được lập chỉ mục trong vùng ấy. Chỉ xuất phần được phép. Không có thông tin từ lịch sử chat chưa đủ để chứng minh ai đã phê duyệt hay gỡ lệnh.
 
+## Chọn bản theo việc
+
+1. Chốt chủ thể, mục đích, thời điểm và phạm vi được phép trước khi duyệt. Nếu chỉ trích một bản lịch sử, đọc đúng bản đó. Nếu kết luận phụ thuộc hiện trạng, làm các bước sau trước review sâu. Không cần hỏi lại khi đủ chứng cứ.
+2. Từ gốc được giao, đối chiếu lối vào thực nạp, bàn giao, nguồn đã biết với thay đổi độc lập trong các vùng liên quan, kể cả miền khác, ngoài Git, chưa theo dõi và bị bỏ qua khi được phép. Không mặc nhiên liệt kê gốc. Tách quyền biết tên, liệt kê, đọc, ghi, xuất và hành động. Kiểm từng thành phần đường dẫn và đích trước truy cập, bỏ qua liên kết, junction hoặc đường dẫn chưa chứng minh an toàn. Không mở rộng sang cha, kho khác, cloud, bí mật. Lọc trước cả log, lỗi và đầu ra trung gian.
+3. Thu hẹp theo quan hệ, mã cũ, vị trí, loại và metadata rẻ. Mở phần phân xử được, kể cả tệp chuyển tên hoặc đổi tại chỗ. So thay đổi có ý nghĩa và lịch sử thay thế. Mốc băm xác nhận đúng byte đã biết, không loại trừ ứng viên khác. Tên final, thời gian sao chép, số phiên bản, chỉ mục, chat, kết quả checker và nhiều bản dẫn cùng gốc đều không đủ. Hai nhánh ngang nhau thì giữ cả hai và hỏi một câu về điều phân xử. Không tự chọn khi ứng viên quan trọng bị khóa hoặc lỗi.
+4. Giữ cùng căn cứ, phạm vi và phần chưa rõ từ lúc chọn qua nén, bàn giao và câu cuối. Ví dụ “Trong vùng được đọc, D thiếu lý do. Chưa xác nhận bản hiện hành ngoài vùng này.” Sau gián đoạn kiểm lại. Làm tiếp phần độc lập. Nếu dùng nhầm bản, rút nhận xét, khuyến nghị và kết quả phụ thuộc, rà tác động đã xảy ra rồi kiểm lại từ nguồn đúng.
+5. Ngay trước sửa, ghi đè, gửi, nộp, triển khai hay phục hồi, kiểm lại quyền, đích, nội dung và kết quả lần trước. Thay đổi thì hoãn phần phụ thuộc, tính lại từ mốc mới. Khi tạo, thay, chuyển hoặc hoàn tất, đọc lại sổ gốc, gộp phần độc lập, giữ sửa đổi đồng thời, báo xung đột. Ghi một lần ở nơi quản lý được phép. Ví dụ “P · F đang soạn thay D · tăng phí do tải · đã so hai mục · chưa duyệt · chờ xuất lại”. Thêm vị trí khi được công bố. Thiếu quyền thì báo phần chưa ghi. Bên nhận vẫn rà độc lập.
+
+| Miền | Căn cứ phân xử |
+|---|---|
+| Software | So branch, HEAD, index, cây làm việc, spec, test, cấu hình và migration. Xác nhận bản chạy bằng chứng triển khai hoặc quan sát đúng môi trường. |
+| Learning | Đúng người, lần làm và mức hỗ trợ. Lấy năng lực đã tự chứng minh để chọn lần thử kế. |
+| Knowledge | Cơ quan ban hành, hiệu lực tại ngày hỏi, đính chính, ngoại lệ, rút lại. |
+| Archive | Tách gốc, sao, đang sửa, xuất và mốc đủ dữ liệu đã thử dựng riêng. |
+| Case | Đúng chủ, sự kiện, bản duyệt và biên nhận nộp, giữ mâu thuẫn và giới hạn công bố. |
+| Hỗn hợp | Theo quan hệ qua từng miền có quyền. So Word với PDF thực nộp và quyết định áp dụng, không gán trạng thái của bản này cho bản kia. |
+
+Khi nâng cấp, giữ bản trước cả phần ngoài Git ở nơi được phép. Gộp đoạn bắt đầu “Tra đúng mục” của mẫu tương ứng theo nghĩa vào lối vào đang dùng. Giữ tùy chỉnh, marker và quyền. Nếu đã đủ thì không ghi. Kiểm lại bằng phiên mới và Apply lần hai. Khi lùi, dựng riêng, so với mốc trước và giữ thay đổi phát sinh trước khi thay phần được phép.
+
 ## Hợp nhất và nâng cấp
 
 - Đối chiếu [quyền khi tiếp nhận](#quyền-khi-tiếp-nhận). Gộp hướng dẫn theo ý nghĩa. Giữ quy tắc, ngoại lệ và quyền riêng đang có. Khi thiếu chỗ chỉ đường, sửa ngay câu liên quan để người nhận tìm thấy đúng nguồn. Kiểm đường cũ còn dùng được. Không sao chép nội dung mẫu theo khối.

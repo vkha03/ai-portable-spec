@@ -8,7 +8,7 @@ Skill `ai-portable-repo` giúp bạn tổ chức tài liệu đang dùng thành 
 
 Dùng cho dự án phần mềm, khóa học, bộ tài liệu, kho lưu trữ và hồ sơ vụ việc, kể cả khi thư mục không có Git.
 
-[**Tải bản ổn định v3.2.0**](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.2.0) · [Cài đặt](#cài-và-nâng-cấp) · [Dùng trong Codex](#dùng-trong-codex) · [Thử bàn giao](#tiếp-tục-công-việc-sau-apply) · [Công cụ kiểm tra](#check-docs) · [Lịch sử thay đổi](CHANGELOG.md)
+[**Tải v3.2.1 khi đã phát hành**](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.2.1) · [Cài đặt](#cài-và-nâng-cấp) · [Dùng trong Codex](#dùng-trong-codex) · [Thử bàn giao](#tiếp-tục-công-việc-sau-apply) · [Công cụ kiểm tra](#check-docs) · [Lịch sử thay đổi](CHANGELOG.md)
 
 ## Dùng trong Codex
 
@@ -56,9 +56,11 @@ Ví dụ, một khóa học có thư viện tra cứu dùng chung có thể dùn
 <!-- ai-portable-spec: v3.0 | tier: standard | profiles: learning,knowledge -->
 ```
 
-**Skill 3.2.0 vẫn dùng marker `v3.0`.** Marker mô tả định dạng workspace. Không thay marker bằng số phiên bản skill. Profile đầu tiên quyết định cấu trúc gốc. Danh sách không có khoảng trắng hoặc tên lặp. Mức bảo vệ (`tier`) phụ thuộc vào [rủi ro thực tế](#đánh-giá-lại-mức-yêu-cầu).
+**Skill 3.2.1 vẫn dùng marker `v3.0`.** Marker mô tả định dạng workspace. Không thay marker bằng số phiên bản skill. Profile đầu tiên quyết định cấu trúc gốc. Danh sách không có khoảng trắng hoặc tên lặp. Mức bảo vệ (`tier`) phụ thuộc vào [rủi ro thực tế](#đánh-giá-lại-mức-yêu-cầu).
 
 ## Tiếp tục công việc sau Apply
+
+[Chọn đúng bản theo việc](references/rebuild-blueprint.md#chọn-bản-theo-việc) trước khi review. Ví dụ khi Word đã sửa nhưng PDF chưa xuất lại, kiểm bản làm việc và bản định gửi riêng. Nâng cấp bằng cách gộp hướng dẫn vào lối vào thực dùng và thử lại khi mất chat. Cài skill riêng không cập nhật các kho cũ.
 
 Với kế hoạch nhiều giai đoạn, agent lưu mục tiêu, điểm duyệt và việc còn thiếu khi được phép. Sau việc con, agent đối chiếu tiến độ từng chặng trước khi tiếp tục hoặc báo xong.
 
@@ -101,24 +103,24 @@ Skill không tự sao lưu, đồng bộ tài khoản hay lưu lại một phiê
 
 Gói cài đặt chứa 20 tệp, gồm skill, hướng dẫn, mẫu và công cụ. Mã nguồn theo tag có thêm tài liệu phát triển, kiểm thử và cấu hình CI.
 
-1. Tải [ai-portable-repo-v3.2.0.zip](https://github.com/vkha03/ai-portable-spec/releases/download/v3.2.0/ai-portable-repo-v3.2.0.zip) và [SHA256SUMS](https://github.com/vkha03/ai-portable-spec/releases/download/v3.2.0/SHA256SUMS). So SHA-256 của ZIP với mốc tin cậy trước khi giải nén. Trên PowerShell, chạy `Get-FileHash .\ai-portable-repo-v3.2.0.zip -Algorithm SHA256` trong thư mục tải xuống.
+1. Tải [ai-portable-repo-v3.2.1.zip](https://github.com/vkha03/ai-portable-spec/releases/download/v3.2.1/ai-portable-repo-v3.2.1.zip) và [SHA256SUMS](https://github.com/vkha03/ai-portable-spec/releases/download/v3.2.1/SHA256SUMS). So SHA-256 của ZIP với mốc tin cậy trước khi giải nén. Trên PowerShell, chạy `Get-FileHash .\ai-portable-repo-v3.2.1.zip -Algorithm SHA256` trong thư mục tải xuống.
 2. Giải nén vào thư mục tạm. Đặt thư mục `ai-portable-repo` vào `~/.agents/skills/` nếu đích còn trống. Kiểm tra đường dẫn cuối là `~/.agents/skills/ai-portable-repo/SKILL.md`.
 3. Mở phiên Codex mới. Kiểm tra `metadata.version` trong `SKILL.md` và thử `$ai-portable-repo Audit workspace này.` trên một thư mục được phép đọc.
 
 ### Cài bằng Git
 
-Nếu chọn Git, chạy **một** trong hai lệnh sau với thư mục đích chưa tồn tại. Ví dụ ghim bản [v3.2.0](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.2.0).
+Nếu chọn Git, chạy **một** trong hai lệnh sau với thư mục đích chưa tồn tại. Ví dụ ghim bản [v3.2.1](https://github.com/vkha03/ai-portable-spec/releases/tag/v3.2.1).
 
 **PowerShell**
 
 ```powershell
-git clone --branch v3.2.0 https://github.com/vkha03/ai-portable-spec.git "$env:USERPROFILE\.agents\skills\ai-portable-repo"
+git clone --branch v3.2.1 https://github.com/vkha03/ai-portable-spec.git "$env:USERPROFILE\.agents\skills\ai-portable-repo"
 ```
 
 **macOS hoặc Linux**
 
 ```sh
-git clone --branch v3.2.0 https://github.com/vkha03/ai-portable-spec.git "$HOME/.agents/skills/ai-portable-repo"
+git clone --branch v3.2.1 https://github.com/vkha03/ai-portable-spec.git "$HOME/.agents/skills/ai-portable-repo"
 ```
 
 ### Đã có bản cũ
@@ -252,4 +254,4 @@ python tests/run.py
 
 Bộ kiểm thử dựng workspace tạm, chạy cả hai checker, kiểm mẫu, cảnh báo Git và lối vào `CLAUDE.md`. [CI](.github/workflows/verify.yml) chạy cùng lệnh cuối. Đọc cả cảnh báo và ca bỏ qua. Kiểm cấu trúc đạt vẫn cần [thử bàn giao và phục hồi](references/blind-rebuild-audit.md).
 
-[Mốc phát hành 3.2.0](docs/as-built.md#mốc-phát-hành-320) · [Kiểm định 3.0.0](docs/release-validation.md) · [Kế hoạch ban đầu](docs/workspace-v3.md)
+[Mốc phát hành 3.2.1](docs/as-built.md#mốc-phát-hành-321) · [Kiểm định 3.0.0](docs/release-validation.md) · [Kế hoạch ban đầu](docs/workspace-v3.md)

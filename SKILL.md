@@ -3,7 +3,7 @@ name: ai-portable-repo
 description: >-
   Kiểm toán, lập kế hoạch, áp dụng hoặc gỡ tài liệu AI-Portable Workspace 3.2 cho kho phần mềm, học liệu, bộ tài liệu, lưu trữ và hồ sơ, kể cả khi không có Git. Dùng để bàn giao giữa AI, tích hợp nguồn, đánh giá lại mức bảo vệ, nâng cấp v2.1 hoặc chuẩn bị phục hồi. Use for workspace handoff, rollback and recovery audits. Bỏ qua khi chỉ sửa tính năng, học bài, hỏi nghiệp vụ hoặc tra một tệp.
 metadata:
-  version: "3.2.0"
+  version: "3.2.1"
 ---
 
 # AI-Portable Workspace 3.2
@@ -38,6 +38,8 @@ Mặc định được tìm và đọc trong **toàn bộ workspace được gia
 - Từ lúc thu hồi, ngừng đọc, dùng để suy luận và chuyển tiếp phần bị thu hồi, kể cả từ chat, cache hoặc tác vụ con. Nếu không cô lập được, chỉ tiếp tục phần đó trong phiên sạch với dữ kiện còn được phép. Không hứa xóa hồi tố.
 
 ## Khảo sát theo nhiệm vụ
+
+Trước review sâu, [xác minh đúng bản theo việc](references/rebuild-blueprint.md#chọn-bản-theo-việc). Tìm độc lập ngoài chỉ mục trong quyền. Khi chuyển chặng và trả lời cuối, giữ phạm vi đã kiểm. Kiểm lại ngay trước hành động. Khi Apply, gộp cả cách bàn giao bản mới và cách tìm khi người trước quên ghi vào lối vào thực dùng, kể cả Lite và kho cũ.
 
 Khi hủy, dừng ngay. Với cả tin đến muộn, báo riêng kết quả đã xảy ra, phần chỉ có bản nháp và phần chưa rõ. Đối chiếu đúng lần, phiên bản và quyền trước hành động có hệ quả. Khi báo tiến độ chưa rõ, nêu cách tra đúng lần. Không tự làm lại hoặc hoàn tác. Khi Apply, giữ quy tắc này ở lối vào. Xem tiến độ không đổi việc chờ. Tách ngày biết và ngày áp dụng khi xét nguồn. Lần về chứng cứ gốc. Không đếm các bản cùng nguồn hoặc dẫn vòng là xác nhận độc lập. Đọc lại thay đổi đồng thời ngay trước ghi.
 

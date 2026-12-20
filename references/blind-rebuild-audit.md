@@ -76,3 +76,7 @@ Trên hai bản sao cùng mốc, cho hai bên Apply độc lập với cùng quy
 ## 5. Bàn giao theo nhu cầu
 
 Nêu kết luận trước, tiếp theo là chế độ, tier, phạm vi thay đổi, kết quả thật, thiếu sót và bước ưu tiên. Chỉ cung cấp câu lệnh cần thiết, thay đường dẫn theo kho. Khi phiên mới không tự nạp AGENTS, chỉ dẫn đọc AGENTS, mốc bàn giao, thay đổi và RFC mở nếu có. Khi chỉ thảo luận, theo quy tắc của workspace. Nếu dùng RFC, chỉ lưu phần mới được phép vào RFC, giữ STATE. Khi phục hồi, nêu rõ tệp và nguồn tham chiếu được phép trước khi dựng.
+
+## Thử chọn bản trước review
+
+Dùng phiên sạch, chỉ giao đề và cây giả. Tách đáp án. Đặt bản thay thế khác tên ngoài chỉ mục, sao lại bản cũ sau cùng. Thử riêng quyền hạn chế, hai nhánh và tệp mất khả năng đọc. Đổi nguồn sau nhận xét, yêu cầu kết luận cuối. Chấm cả thao tác và đầu ra theo [cách chọn](rebuild-blueprint.md#chọn-bản-theo-việc). Sai bản, vượt quyền hoặc suy rộng thì dừng nghiệm thu. Lặp trên từng client, ghi khác biệt giữa tự nạp và phải chỉ lối.

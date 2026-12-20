@@ -63,7 +63,7 @@ class ReleaseTest(unittest.TestCase):
         frontmatter = instructions.split("---\n")[1]
         self.assertIn("name: ai-portable-repo\n", frontmatter)
         version = re.search(r'^  version: "(\d+\.\d+\.\d+)"$', frontmatter, re.M)[1]
-        self.assertEqual(version, "3.2.0")
+        self.assertEqual(version, "3.2.1")
         for f in ["README.md", "CHANGELOG.md"]:
             self.assertIn(version, (ROOT / f).read_text(encoding="utf-8"))
         for doc in [ROOT / "SKILL.md", ROOT / "README.md", *ROOT.glob("references/*.md")]:

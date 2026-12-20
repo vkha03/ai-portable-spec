@@ -1,5 +1,9 @@
 # Lịch sử thay đổi
 
+## 3.2.1
+
+- Xác minh nguồn trước review và trước hành động trên các miền. Giữ giới hạn qua bàn giao, cập nhật nguồn quản lý và kiểm lại nhận xét khi chọn nhầm. Thêm bộ thử tiếp nhận độc lập. Giữ marker, CLI và định dạng hiện có.
+
 ## 3.2.0 · 2026-12-19
 
 - Phân biệt nguồn chung, dẫn vòng và mốc hiệu lực. Giữ việc chờ khi xem tiến độ. Tách tài liệu quản lý kho khỏi mẫu dùng khi Apply.

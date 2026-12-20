@@ -57,7 +57,7 @@ class Candidate(unittest.TestCase):
             (checkout / "private.txt").write_bytes(b"excluded")
             first = build(root / "preview")
             self.assertEqual(first.read_bytes(), build(root / "crlf", checkout).read_bytes())
-            self.assertEqual(first.name, "ai-portable-repo-v3.2.0.zip")
+            self.assertEqual(first.name, "ai-portable-repo-v3.2.1.zip")
             digest = hashlib.sha256(first.read_bytes()).hexdigest()
             self.assertEqual((first.parent / "SHA256SUMS").read_bytes(),
                              f"{digest}  {first.name}\n".encode("ascii"))
@@ -100,7 +100,11 @@ class Candidate(unittest.TestCase):
                 self.assertEqual(z.namelist(), ["ai-portable-repo/" + n for n in FILES])
                 z.extractall(root / "install")
             installed = root / "install/ai-portable-repo"
-            self.assertIn('version: "3.2.0"', (installed / "SKILL.md").read_text("utf8"))
+            self.assertIn('version: "3.2.1"', (installed / "SKILL.md").read_text("utf8"))
+            readme = (installed / "README.md").read_text("utf8")
+            self.assertIn(f"/releases/download/v3.2.1/{first.name}", readme)
+            self.assertIn("/releases/download/v3.2.1/SHA256SUMS", readme)
+            self.assertIn("## 3.2.1", (installed / "CHANGELOG.md").read_text("utf8").splitlines())
             for doc in installed.rglob("*.md"):
                 for link in re.findall(r"\]\(([^)\n]+)\)", doc.read_text("utf8")):
                     if not link.startswith(("https:", "#")):
